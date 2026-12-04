@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#059669" />
   <title>Jalan-jalan Bandung</title>
   <link rel="manifest" href="manifest.webmanifest" />
@@ -37,35 +37,71 @@
     .field { width: 100%; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; padding: 9px 12px; font-size: 16px; color: #1e293b; }
     .field:focus { outline: none; border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,.2); }
     @media (min-width: 640px) { .field { font-size: 14px; } }
+
+    /* Kontrol peta tambahan (Lokasi saya, Semua pin) */
+    .map-ctl a { width: 40px !important; height: 40px !important; line-height: 40px !important; display: flex !important; align-items: center; justify-content: center; color: #334155; background: #fff; cursor: pointer; }
+    .map-ctl a svg { width: 20px; height: 20px; }
+    .map-ctl a.loc-wait svg { animation: spin 1.2s linear infinite; color: #0284c7; }
+    .map-ctl a.loc-on { color: #0284c7; }
+    .map-ctl a.loc-follow { color: #fff; background: #0284c7; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .me-dot { width: 18px; height: 18px; border-radius: 50%; background: #0284c7; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(2,132,199,.35), 0 2px 6px rgba(15,23,42,.35); position: relative; }
+    .me-dot::after { content: ''; position: absolute; inset: -9px; border-radius: 50%; background: rgba(2,132,199,.28); animation: pulse 2s ease-out infinite; z-index: -1; }
+    @keyframes pulse { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .me-dot::after, .map-ctl a.loc-wait svg { animation: none; } }
+
+    /* ── Tampilan HP & tablet: peta penuh + panel bawah yang bisa ditarik ── */
+    :root { --peek: calc(112px + env(safe-area-inset-bottom)); }
+    #app { height: 100vh; height: 100dvh; }
+    @media (max-width: 1023px) {
+      body { overflow: hidden; overscroll-behavior: none; }
+      header { padding-top: max(10px, env(safe-area-inset-top)) !important; }
+      #sheet { position: absolute; left: 0; right: 0; bottom: 0; height: var(--sheet-h, var(--peek)); border-radius: 20px 20px 0 0; box-shadow: 0 -10px 30px rgba(15,23,42,.18); transition: height .25s ease; padding-bottom: env(safe-area-inset-bottom); }
+      #sheet[data-state="half"] { --sheet-h: 55%; }
+      #sheet[data-state="full"] { --sheet-h: calc(100% - 8px); }
+      #sheet[data-state="peek"] #filters-extra, #sheet[data-state="peek"] #place-list { display: none; }
+      #sheet.dragging { transition: none; }
+      #fab { bottom: calc(var(--peek) + 16px); }
+      #toast { top: 12px; bottom: auto !important; }
+      .leaflet-bottom { bottom: var(--peek); }
+      .leaflet-popup-content { margin: 9px 10px; }
+    }
+    @media (hover: none) and (pointer: coarse) { .leaflet-control-zoom { display: none; } }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased overflow-x-hidden">
-  <div class="min-h-screen lg:h-screen flex flex-col">
-    <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 z-20 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzA1OTY2OSIvPgogIDxwYXRoIGQ9Ik05NiAzNjAgTDIwMCAyNTAgTDI2MiAzMDQgTDMzOCAyMTQgTDQxNiAzMDAgTDQxNiA0MTYgTDk2IDQxNiBaIiBmaWxsPSIjMDQ3ODU3Ii8+CiAgPHBhdGggZD0iTTI1NiA5MmMtNjIgMC0xMTAgNDgtMTEwIDEwOCAwIDgyIDExMCAxOTYgMTEwIDE5NnMxMTAtMTE0IDExMC0xOTZjMC02MC00OC0xMDgtMTEwLTEwOHoiIGZpbGw9IiNmZmYiLz4KICA8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyMDAiIHI9IjQ0IiBmaWxsPSIjZTExZDQ4Ii8+Cjwvc3ZnPg==" alt="" class="w-10 h-10 rounded-xl shadow-sm shrink-0" />
+  <div id="app" class="flex flex-col">
+    <header class="bg-white border-b border-slate-200 px-3 sm:px-6 py-2.5 lg:py-3 z-[700] shadow-sm">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzA1OTY2OSIvPgogIDxwYXRoIGQ9Ik05NiAzNjAgTDIwMCAyNTAgTDI2MiAzMDQgTDMzOCAyMTQgTDQxNiAzMDAgTDQxNiA0MTYgTDk2IDQxNiBaIiBmaWxsPSIjMDQ3ODU3Ii8+CiAgPHBhdGggZD0iTTI1NiA5MmMtNjIgMC0xMTAgNDgtMTEwIDEwOCAwIDgyIDExMCAxOTYgMTEwIDE5NnMxMTAtMTE0IDExMC0xOTZjMC02MC00OC0xMDgtMTEwLTEwOHoiIGZpbGw9IiNmZmYiLz4KICA8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyMDAiIHI9IjQ0IiBmaWxsPSIjZTExZDQ4Ii8+Cjwvc3ZnPg==" alt="" class="w-9 h-9 lg:w-10 lg:h-10 rounded-xl shadow-sm shrink-0" />
           <div>
             <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Jalan-jalan Bandung</h1>
-            <p class="text-xs text-slate-500">Peta kuliner, hotel &amp; transportasi kita — tambah tempat baru kapan saja.</p>
+            <p class="hidden sm:block text-xs text-slate-500">Peta kuliner, hotel &amp; transportasi kita — tambah tempat baru kapan saja.</p>
           </div>
         </div>
-        <div class="flex items-center flex-wrap gap-2 text-xs">
+        <div class="flex items-center gap-2 text-xs shrink-0">
           <button id="sync-status" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-medium cursor-pointer">
             <span class="w-2 h-2 rounded-full bg-slate-400"></span><span>Memuat…</span>
           </button>
-          <button id="fit-all-btn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 font-medium text-slate-700 transition cursor-pointer">Semua Pin</button>
-          <button id="add-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition cursor-pointer">+ Tambah Lokasi</button>
+          <button id="fit-all-btn" type="button" class="hidden lg:inline-flex px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 font-medium text-slate-700 transition cursor-pointer">Semua Pin</button>
+          <button id="add-btn" type="button" class="hidden lg:inline-flex px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition cursor-pointer">+ Tambah Lokasi</button>
         </div>
       </div>
     </header>
 
-    <main class="flex-1 flex flex-col lg:flex-row min-h-0">
-      <aside class="relative w-full lg:w-[400px] xl:w-[430px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col max-h-[48vh] lg:max-h-none z-10">
-        <div class="p-3.5 border-b border-slate-100 space-y-2.5 bg-slate-50/60">
+    <main id="main" class="relative flex-1 flex lg:flex-row min-h-0">
+      <aside id="sheet" data-state="peek" class="lg:relative w-full lg:w-[400px] xl:w-[430px] bg-white lg:border-r border-slate-200 flex flex-col z-[600] lg:z-10">
+        <button id="sheet-handle" type="button" class="lg:hidden w-full pt-2 pb-1 flex flex-col items-center gap-1 touch-none cursor-grab" aria-label="Tarik untuk melihat daftar tempat">
+          <span class="w-10 h-1.5 rounded-full bg-slate-300"></span>
+          <span id="sheet-summary" class="text-[11px] font-medium text-slate-500">Daftar tempat</span>
+        </button>
+        <div class="px-3 pb-3 pt-1 lg:p-3.5 border-b border-slate-100 space-y-2.5 lg:bg-slate-50/60">
           <input id="search-input" type="search" placeholder="Cari nama tempat, jalan, catatan…" class="field" />
-          <div id="category-filters" class="chip-row flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
-          <div id="visit-filters" class="flex gap-1 text-xs"></div>
+          <div id="filters-extra" class="space-y-2.5">
+            <div id="category-filters" class="chip-row flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+            <div id="visit-filters" class="flex flex-wrap items-center gap-1 text-xs"></div>
+          </div>
         </div>
         <div id="place-list" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2.5"></div>
 
@@ -124,8 +160,10 @@
         </div>
       </aside>
 
-      <section class="relative flex-1 min-h-[420px] lg:min-h-0">
+      <section id="map-wrap" class="absolute inset-0 lg:relative lg:inset-auto lg:flex-1 lg:min-h-0">
         <div id="map" class="w-full h-full z-0"></div>
+
+        <button id="fab" type="button" aria-label="Tambah lokasi" class="lg:hidden absolute right-4 z-[550] w-14 h-14 rounded-full bg-emerald-600 active:bg-emerald-700 text-white text-3xl leading-none shadow-lg shadow-emerald-900/30 flex items-center justify-center cursor-pointer">+</button>
 
         <div id="pick-hint" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-[700] bg-slate-900 text-white text-sm rounded-2xl px-4 py-2.5 shadow-lg items-center gap-3 w-max max-w-[92%]">
           <span>Ketuk peta untuk memilih titik lokasi</span>
@@ -174,7 +212,7 @@
     const EXTRA_COLORS = ['#db2777', '#0891b2', '#65a30d', '#9333ea', '#ea580c', '#4f46e5', '#be123c', '#0f766e'];
     const PREFIX = { 'Hotel': 'H', 'Kereta Api': 'K', 'Whoosh': 'W' };
     const TRANSPORT = ['Kereta Api', 'Whoosh'];
-    const LS = { places: 'jjb-places', pass: 'jjb-passcode', by: 'jjb-added-by', base: 'jjb-basemap', migrated: 'jjb-migrated' };
+    const LS = { places: 'jjb-places', pass: 'jjb-passcode', by: 'jjb-added-by', base: 'jjb-basemap', migrated: 'jjb-migrated', loc: 'jjb-locate' };
     const NEW_CAT = '__new__';
 
     const $ = (id) => document.getElementById(id);
@@ -213,7 +251,10 @@
     let places = [];
     let labels = {};
     let mode = 'loading'; // 'cloud' | 'local'
-    let activeId = null, selectedCategory = 'Semua', visitFilter = 'Semua', query = '';
+    let activeId = null, selectedCategory = 'Semua', visitFilter = 'Semua', query = '', sortNear = false;
+    let myPos = null, watchId = null, follow = false, meMarker = null, meCircle = null, locBtn = null, listPos = null, firstFix = false;
+    const mq = window.matchMedia('(max-width: 1023px)');
+    const isMobile = () => mq.matches;
     let editingId = null, picking = false, tempMarker = null;
     let map;
     const markers = {};
@@ -241,7 +282,8 @@
         error: ['bg-red-50 text-red-700 border-red-200', 'bg-red-500', 'Gagal tersambung — ketuk']
       }[kind];
       el.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-medium cursor-pointer ${map_[0]}`;
-      el.innerHTML = `<span class="w-2 h-2 rounded-full ${map_[1]}"></span><span>${map_[2]}</span>`;
+      const short = { cloud: 'Sinkron', local: 'Lokal', error: 'Gagal' }[kind];
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${map_[1]}"></span><span class="sm:hidden">${short}</span><span class="hidden sm:inline">${map_[2]}</span>`;
     }
 
     const HELP = {
@@ -249,10 +291,13 @@
       api_missing: ['File api/places.js belum ada', '<p>Perubahan sekarang <b>hanya tersimpan di browser ini</b>.</p><ol class="list-decimal pl-5 space-y-1"><li>Buka repo GitHub kamu → <b>Add file → Create new file</b>.</li><li>Nama file: <code>api/places.js</code> (pakai garis miring).</li><li>Tempel isi file <b>places.js</b> → <b>Commit changes</b>.</li><li>Tunggu Vercel selesai deploy (±1 menit), lalu muat ulang halaman ini.</li></ol>'],
       db_missing: ['Database belum disambungkan', '<p>File API sudah ada, tapi database belum tersambung. Perubahan sekarang <b>hanya tersimpan di browser ini</b>.</p><ol class="list-decimal pl-5 space-y-1"><li>Vercel → proyek ini → tab <b>Storage</b> → <b>Create Database</b> → <b>Upstash for Redis</b> (gratis).</li><li>Setelah dibuat, klik <b>Connect Project</b> dan pilih proyek ini.</li><li><b>Settings → Environment Variables</b> → tambah <code>APP_PASSCODE</code> = kode sandi kalian.</li><li>Tab <b>Deployments</b> → titik tiga → <b>Redeploy</b>.</li></ol><p>Lokasi yang sudah kamu tambahkan di sini akan otomatis dipindah ke database begitu tersambung.</p>'],
       file: ['Dibuka sebagai file', '<p>Halaman ini dibuka langsung dari folder, jadi tidak bisa tersambung ke database. Buka alamat Vercel kalian (…vercel.app) supaya data tersimpan bersama.</p>'],
+      geo_denied: ['Izin lokasi ditolak', '<p>Browser belum diizinkan membaca lokasi kamu.</p><ul class="list-disc pl-5 space-y-1"><li><b>Android (Chrome):</b> ketuk ikon di kiri alamat situs → <b>Izin</b> / <b>Setelan situs</b> → <b>Lokasi</b> → <b>Izinkan</b>. Pastikan GPS/Lokasi HP juga menyala.</li><li><b>iPhone (Safari):</b> Pengaturan → Privasi &amp; Keamanan → Layanan Lokasi → nyalakan, lalu <b>Situs Web Safari</b> → <b>Saat Menggunakan</b>. Di Safari, ketuk <b>aA</b> → Pengaturan Situs Web → Lokasi → Izinkan.</li></ul><p>Setelah itu muat ulang halaman dan tekan tombol lokasi lagi.</p>'],
+      geo_unavailable: ['Lokasi belum ketemu', '<p>HP belum mendapat sinyal lokasi. Nyalakan GPS/Lokasi, coba di tempat yang lebih terbuka, lalu tekan tombol lokasi lagi.</p>'],
       offline: ['Tidak bisa tersambung', '<p>Server tidak bisa dihubungi (internet putus atau Vercel sedang bermasalah). Coba lagi sebentar. Perubahan yang kamu buat saat ini mungkin belum tersimpan.</p>']
     };
-    function showHelp() {
-      const [title, body] = HELP[mode === 'cloud' ? 'cloud' : (syncReason || 'offline')] || HELP.offline;
+    function showHelp(key) {
+      const k = typeof key === 'string' ? key : (mode === 'cloud' ? 'cloud' : (syncReason || 'offline'));
+      const [title, body] = HELP[k] || HELP.offline;
       $('help-title').textContent = title;
       $('help-body').innerHTML = body;
       $('help-modal').classList.remove('hidden'); $('help-modal').classList.add('flex');
@@ -419,7 +464,7 @@
            <span style="display:block;font-size:10.5px;color:#64748b;">${esc(x.category)}${x.visited ? ' · sudah' : ''}</span></span>
            <span style="font-size:11px;font-weight:600;color:#334155;white-space:nowrap;">${fmtKm(d)}</span></a>`).join('');
       return `
-        <div style="min-width:230px;max-width:280px;font-family:'Inter',sans-serif;">
+        <div style="min-width:220px;max-width:280px;font-family:'Inter',sans-serif;">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
             <span style="display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;border-radius:9999px;background:${color};color:#fff;font-size:10.5px;font-weight:700;">${esc(labels[p.id])}</span>
             <span style="font-size:11px;font-weight:600;color:${color};">${esc(p.category)}</span>
@@ -430,14 +475,25 @@
           ${p.hours ? `<p style="margin:0 0 5px;font-size:11.5px;color:#475569;"><strong>Jam:</strong> ${esc(p.hours)}</p>` : ''}
           ${p.note ? `<p style="margin:0 0 5px;font-size:11.5px;color:#475569;">${esc(p.note)}</p>` : ''}
           ${p.addedBy ? `<p style="margin:0 0 5px;font-size:11px;color:#64748b;">Ditambahkan oleh ${esc(p.addedBy)}</p>` : ''}
+          ${myPos ? `<p style="margin:0 0 5px;font-size:11.5px;font-weight:600;color:#0369a1;">${fmtKm(distanceKm(myPos, p))} dari lokasi kamu</p>` : ''}
           ${near ? `<div style="font-size:11px;display:grid;gap:3px;margin:6px 0 8px;padding:6px 8px;background:#f8fafc;border-radius:8px;">${near}</div>` : ''}
-          ${recHtml ? `<div style="margin:0 0 8px;"><p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#334155;">Rekomendasi terdekat</p><div style="display:grid;gap:4px;">${recHtml}</div></div>` : ''}
+          ${recHtml ? `<div style="margin:0 0 8px;"><p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#334155;">Rekomendasi terdekat</p><div style="display:grid;grid-template-columns:minmax(0,1fr);gap:4px;">${recHtml}</div></div>` : ''}
           <div style="display:flex;flex-wrap:wrap;gap:4px;padding-top:7px;border-top:1px solid #e2e8f0;">
             <a class="pop-btn" href="${routeUrl(p)}" target="_blank" rel="noopener noreferrer" style="background:#059669;color:#fff;">Rute</a>
             <a class="pop-btn" href="${gmapsUrl(p)}" target="_blank" rel="noopener noreferrer" style="background:#e2e8f0;color:#0f172a;">Google Maps</a>
             <button class="pop-btn" data-edit="${esc(p.id)}" style="background:#fff;color:#0f172a;box-shadow:inset 0 0 0 1px #cbd5e1;">Edit</button>
           </div>
         </div>`;
+    }
+
+    function popupOpts() {
+      const mob = isMobile();
+      return {
+        maxWidth: mob ? Math.min(280, window.innerWidth - 112) : 300,
+        maxHeight: mob ? Math.max(220, Math.round(window.innerHeight * 0.42)) : Math.max(260, Math.min(460, window.innerHeight - 160)),
+        autoPanPaddingTopLeft: [12, 16],
+        autoPanPaddingBottomRight: [mob ? 62 : 20, mob ? 175 : 20]
+      };
     }
 
     function syncMarkers() {
@@ -448,7 +504,7 @@
         let m = markers[p.id];
         if (!m) {
           m = L.marker([p.lat, p.lng], { riseOnHover: true });
-          m.bindPopup(() => popupHtml(byId(p.id) || p), { maxWidth: 300, maxHeight: Math.max(260, Math.min(460, window.innerHeight - 160)), autoPanPadding: [20, 20] });
+          m.bindPopup(() => popupHtml(byId(p.id) || p), popupOpts());
           m.on('click', () => setActive(p.id));
           markers[p.id] = m;
         }
@@ -477,12 +533,14 @@
         const on = v === visitFilter;
         const txt = v === 'Semua' ? 'Semua' : v === 'Belum' ? 'Belum dikunjungi' : 'Sudah dikunjungi';
         return `<button type="button" data-visit="${v}" class="px-2.5 py-1.5 rounded-lg cursor-pointer ${on ? 'bg-slate-900 text-white font-semibold' : 'text-slate-600 hover:bg-slate-200/70 font-medium'}">${txt}</button>`;
-      }).join('');
+      }).join('') + `<button type="button" id="sort-near" class="ml-auto px-2.5 py-1.5 rounded-lg cursor-pointer font-semibold border ${sortNear && myPos ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-sky-700 border-sky-200 hover:bg-sky-50'}">Terdekat dari saya</button>`;
     }
 
     function renderList() {
       const list = $('place-list');
-      const items = places.filter(matches);
+      let items = places.filter(matches);
+      if (sortNear && myPos) items = items.map((p) => ({ p, d: distanceKm(myPos, p) })).sort((a, b) => a.d - b.d).map((x) => x.p);
+      $('sheet-summary').textContent = `${items.length} tempat${myPos ? ' · lokasi kamu aktif' : ''} — tarik ke atas`;
       if (!items.length) {
         list.innerHTML = `<div class="text-center py-8 px-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50">
           <p class="text-sm font-semibold text-slate-700">Belum ada tempat di sini</p>
@@ -500,6 +558,7 @@
               <h2 class="text-sm font-bold text-slate-900 leading-snug">${esc(p.name)}</h2>
               <div class="flex flex-wrap items-center gap-1.5 mt-1">
                 <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium border" style="color:${c};background:${c}14;border-color:${c}40">${esc(p.category)}</span>
+                ${myPos ? `<span class="text-[11px] font-semibold text-sky-700 whitespace-nowrap">${fmtKm(distanceKm(myPos, p))} dari kamu</span>` : ''}
                 ${p.addedBy ? `<span class="text-[11px] text-slate-500">oleh ${esc(p.addedBy)}</span>` : ''}
               </div>
               ${p.address ? `<p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${esc(p.address)}</p>` : ''}
@@ -536,6 +595,8 @@
       const p = byId(id);
       if (!p || !map) return;
       setActive(id);
+      if (isMobile()) setSheet('peek');
+      follow = false; updateLocBtn();
       map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), TRANSPORT.includes(p.category) ? 15 : 16), { duration: 0.6 });
       map.once('moveend', () => { if (markers[id] && activeId === id) markers[id].openPopup(); });
       const card = document.querySelector(`[data-place-id="${CSS.escape(id)}"]`);
@@ -545,7 +606,138 @@
     function fitVisible() {
       if (!map) return;
       const pts = places.filter(matches).map((p) => [p.lat, p.lng]);
-      if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [45, 45], maxZoom: 15 });
+      const bottom = isMobile() ? 150 : 45;
+      if (pts.length) map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 45], paddingBottomRight: [40, bottom], maxZoom: 15 });
+    }
+
+    // ───────────────────────── Panel bawah (HP) ─────────────────────────
+    const SHEET_STATES = ['peek', 'half', 'full'];
+    function setSheet(state) {
+      $('sheet').dataset.state = state;
+      $('fab').classList.toggle('hidden', state === 'full');
+      if (state === 'peek') $('search-input').blur();
+    }
+    function initSheet() {
+      const sheet = $('sheet'), handle = $('sheet-handle');
+      let y0 = null, h0 = 0, moved = false;
+      handle.addEventListener('pointerdown', (e) => {
+        y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; moved = false;
+        sheet.classList.add('dragging');
+        handle.setPointerCapture(e.pointerId);
+      });
+      handle.addEventListener('pointermove', (e) => {
+        if (y0 == null) return;
+        const dy = e.clientY - y0;
+        if (Math.abs(dy) > 6) moved = true;
+        const max = $('main').clientHeight - 8;
+        sheet.style.height = Math.max(90, Math.min(max, h0 - dy)) + 'px';
+      });
+      const end = (e) => {
+        if (y0 == null) return;
+        const dy = e.clientY - y0;
+        y0 = null;
+        sheet.classList.remove('dragging');
+        sheet.style.height = '';
+        const i = SHEET_STATES.indexOf(sheet.dataset.state);
+        if (!moved) setSheet(SHEET_STATES[(i + 1) % 3]);
+        else if (dy < -40) setSheet(SHEET_STATES[Math.min(2, i + (dy < -260 ? 2 : 1))]);
+        else if (dy > 40) setSheet(SHEET_STATES[Math.max(0, i - (dy > 260 ? 2 : 1))]);
+      };
+      handle.addEventListener('pointerup', end);
+      handle.addEventListener('pointercancel', end);
+      $('search-input').addEventListener('focus', () => { if (isMobile()) setSheet('full'); });
+    }
+
+    // ───────────────────────── Lokasi saya ─────────────────────────
+    const ICON_LOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/></svg>';
+    const ICON_FIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+
+    function updateLocBtn(state) {
+      if (!locBtn) return;
+      const st = state || (watchId == null ? 'off' : !myPos ? 'wait' : follow ? 'follow' : 'on');
+      locBtn.className = 'loc-' + st;
+      locBtn.title = { off: 'Tampilkan lokasi saya', wait: 'Mencari lokasi…', on: 'Ke lokasi saya', follow: 'Mengikuti lokasi saya (ketuk untuk mematikan)' }[st];
+    }
+
+    function drawMe() {
+      const ll = [myPos.lat, myPos.lng];
+      if (!meMarker) {
+        meMarker = L.marker(ll, { icon: L.divIcon({ className: 'custom-pin-icon', html: '<div class="me-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), zIndexOffset: 3000, interactive: true })
+          .bindPopup(() => `<div style="font-family:'Inter',sans-serif;font-size:12.5px;"><b>Kamu di sini</b><br><span style="color:#64748b;">Akurasi ±${Math.round(myPos.acc)} m</span></div>`)
+          .addTo(map);
+        meCircle = L.circle(ll, { radius: myPos.acc, color: '#0284c7', weight: 1, fillColor: '#38bdf8', fillOpacity: 0.12, interactive: false }).addTo(map);
+      } else {
+        meMarker.setLatLng(ll);
+        meCircle.setLatLng(ll).setRadius(myPos.acc);
+      }
+    }
+
+    function onPosition(pos) {
+      myPos = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy || 0 };
+      drawMe();
+      if (!firstFix) {
+        firstFix = true;
+        if (follow) map.flyTo([myPos.lat, myPos.lng], Math.max(map.getZoom(), 16), { duration: 0.7 });
+        toast(myPos.acc > 200 ? `Lokasi kamu ditemukan (kurang akurat, ±${Math.round(myPos.acc)} m)` : 'Lokasi kamu ditemukan');
+      } else if (follow) map.panTo([myPos.lat, myPos.lng], { animate: true });
+      // Perbarui jarak di daftar bila bergeser > 40 m
+      if (!listPos || distanceKm(listPos, myPos) > 0.04) { listPos = { ...myPos }; renderFilters(); renderList(); }
+      updateLocBtn();
+    }
+
+    function onPositionError(err) {
+      if (err.code === 1) { stopLocate(); lsSet(LS.loc, '0'); showHelp('geo_denied'); return; }
+      if (!myPos) { stopLocate(); showHelp('geo_unavailable'); }
+    }
+
+    function startLocate({ followMe = true } = {}) {
+      if (!navigator.geolocation) { toast('Browser ini tidak mendukung lokasi'); return; }
+      if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) { toast('Lokasi hanya bisa dipakai lewat https'); return; }
+      follow = followMe; firstFix = false;
+      if (watchId != null) navigator.geolocation.clearWatch(watchId);
+      watchId = navigator.geolocation.watchPosition(onPosition, onPositionError, { enableHighAccuracy: true, maximumAge: 10000, timeout: 20000 });
+      lsSet(LS.loc, '1');
+      updateLocBtn();
+    }
+
+    function stopLocate() {
+      if (watchId != null) navigator.geolocation.clearWatch(watchId);
+      watchId = null; follow = false; myPos = null; listPos = null;
+      if (meMarker) { map.removeLayer(meMarker); map.removeLayer(meCircle); meMarker = meCircle = null; }
+      lsSet(LS.loc, '0');
+      updateLocBtn();
+      renderFilters(); renderList();
+    }
+
+    function onLocButton() {
+      if (watchId == null) return startLocate({ followMe: true });
+      if (follow) { stopLocate(); toast('Lokasi kamu dimatikan'); return; }
+      follow = true;
+      if (myPos) map.flyTo([myPos.lat, myPos.lng], Math.max(map.getZoom(), 16), { duration: 0.6 });
+      updateLocBtn();
+    }
+
+    function addMapButtons() {
+      const Ctl = L.Control.extend({
+        options: { position: 'topright' },
+        onAdd() {
+          const box = L.DomUtil.create('div', 'leaflet-bar map-ctl');
+          box.innerHTML = `<a href="#" role="button" data-ctl="loc" aria-label="Lokasi saya">${ICON_LOC}</a><a href="#" role="button" data-ctl="fit" title="Tampilkan semua pin" aria-label="Tampilkan semua pin">${ICON_FIT}</a>`;
+          L.DomEvent.disableClickPropagation(box);
+          box.addEventListener('click', (e) => {
+            const a = e.target.closest('[data-ctl]');
+            if (!a) return;
+            e.preventDefault();
+            if (a.dataset.ctl === 'loc') onLocButton();
+            else { follow = false; updateLocBtn(); fitVisible(); }
+          });
+          locBtn = box.querySelector('[data-ctl="loc"]');
+          return box;
+        }
+      });
+      new Ctl().addTo(map);
+      updateLocBtn();
+      map.on('dragstart', () => { if (follow) { follow = false; updateLocBtn(); } });
     }
 
     // ───────────────────────── Form tambah / edit ─────────────────────────
@@ -580,9 +772,11 @@
       map.closePopup();
       $('form-panel').classList.remove('hidden');
       $('form-panel').classList.add('flex');
+      $('sheet').style.zIndex = '900';
     }
 
     function closeForm() {
+      $('sheet').style.zIndex = '';
       $('form-panel').classList.add('hidden');
       $('form-panel').classList.remove('flex');
       stopPicking();
@@ -833,9 +1027,12 @@
       kaLayer.addTo(map); whooshLayer.addTo(map);
       L.control.layers(bases, { 'Jalur KA (skematis)': kaLayer, 'Lintas Whoosh (skematis)': whooshLayer }).addTo(map);
       L.control.scale({ imperial: false }).addTo(map);
+      addMapButtons();
+
+      map.on('popupclose', () => { if ($('sheet').dataset.state !== 'full') $('fab').classList.remove('hidden'); });
 
       map.on('click', (e) => {
-        if (!picking) return;
+        if (!picking) { if (isMobile() && $('sheet').dataset.state !== 'peek') setSheet('peek'); return; }
         setFormPoint(e.latlng.lat, e.latlng.lng);
         $('f-address').dataset.touched = '';
         reverseGeocode(e.latlng.lat, e.latlng.lng);
@@ -844,6 +1041,7 @@
       });
 
       map.on('popupopen', (e) => {
+        if (isMobile()) $('fab').classList.add('hidden');
         const el = e.popup.getElement();
         el.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); focusPlace(a.dataset.go); }));
         el.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openForm(b.dataset.edit)));
@@ -880,6 +1078,13 @@
       map.closePopup(); activeId = null; renderAll(); fitVisible();
     });
     $('add-btn').addEventListener('click', () => openForm(null));
+    $('fab').addEventListener('click', () => openForm(null));
+    $('visit-filters').addEventListener('click', (e) => {
+      if (!e.target.closest('#sort-near')) return;
+      e.stopPropagation();
+      if (!myPos) { sortNear = true; if (watchId == null) startLocate({ followMe: false }); toast('Mencari lokasi kamu…'); return; }
+      sortNear = !sortNear; renderFilters(); renderList();
+    });
     document.querySelectorAll('[data-close-form]').forEach((b) => b.addEventListener('click', closeForm));
     $('place-form').addEventListener('submit', submitForm);
     $('f-category').addEventListener('change', () => $('f-newcat-wrap').classList.toggle('hidden', $('f-category').value !== NEW_CAT));
@@ -909,6 +1114,7 @@
     $('pick-map-btn').addEventListener('click', startPicking);
     $('pick-cancel').addEventListener('click', stopPicking);
     $('my-loc-btn').addEventListener('click', () => {
+      if (myPos) { setFormPoint(myPos.lat, myPos.lng, { fly: true }); reverseGeocode(myPos.lat, myPos.lng); toast('Lokasi kamu dipakai'); return; }
       if (!navigator.geolocation) return toast('Browser tidak mendukung lokasi');
       toast('Mengambil lokasi…');
       navigator.geolocation.getCurrentPosition(
@@ -945,9 +1151,15 @@
     (async () => {
       if (window.L) initMap();
       else $('map').innerHTML = '<p class="p-6 text-sm text-slate-600">Pustaka peta gagal dimuat. Periksa internet lalu muat ulang halaman.</p>';
+      initSheet();
       const ok = await loadPlaces();
       renderAll();
       if (ok && map) fitVisible();
+
+      // Nyalakan lokasi otomatis bila sebelumnya aktif & izin sudah diberikan (tanpa memunculkan pertanyaan izin)
+      if (map && lsGet(LS.loc) === '1' && navigator.permissions) {
+        try { const st = await navigator.permissions.query({ name: 'geolocation' }); if (st.state === 'granted') startLocate({ followMe: false }); } catch (_) {}
+      }
 
       // Dibagikan dari aplikasi Google Maps (Android, setelah aplikasi dipasang di layar utama)
       const sp = new URLSearchParams(location.search);
