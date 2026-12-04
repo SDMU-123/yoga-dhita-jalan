@@ -188,7 +188,6 @@
       for (const ch of String(cat)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
       return EXTRA_COLORS[h % EXTRA_COLORS.length];
     }
-    const osmUrl = (p) => `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=18/${p.lat}/${p.lng}`;
     const gmapsUrl = (p) => p.link || `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
     const routeUrl = (p) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 
@@ -201,12 +200,13 @@
     const fmtKm = (km) => (km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1).replace('.', ',')} km`);
 
     let toastTimer;
-    function toast(msg) {
+    function toast(msg, action) {
       const t = $('toast');
-      t.textContent = msg;
+      t.innerHTML = `<span>${esc(msg)}</span>` + (action ? ` <button type="button" class="ml-3 font-semibold underline text-emerald-300 cursor-pointer">${esc(action.label)}</button>` : '');
+      if (action) t.querySelector('button').addEventListener('click', () => { t.classList.add('hidden'); action.run(); });
       t.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), action ? 7000 : 3200);
     }
 
     // ───────────────────────── State ─────────────────────────
@@ -339,6 +339,31 @@
       if (mode === 'local') saveLocal();
     }
 
+    /** Hapus langsung (tanpa konfirmasi), dengan tombol Urungkan di notifikasi. */
+    async function deletePlaceNow(id) {
+      const p = byId(id);
+      if (!p) return;
+      if (map) map.closePopup();
+      if (editingId === id) closeForm();
+      try {
+        await removePlace(id);
+        if (activeId === id) activeId = null;
+        renderAll();
+        toast(`“${p.name}” dihapus`, {
+          label: 'Urungkan',
+          run: async () => {
+            try {
+              const back = await persistPlace(p);
+              places = [...places.filter((x) => x.id !== back.id), back];
+              if (mode === 'local') saveLocal();
+              renderAll();
+              toast('Lokasi dikembalikan');
+            } catch (_) { toast('Gagal mengembalikan lokasi'); }
+          }
+        });
+      } catch (_) { toast('Gagal menghapus, coba lagi'); }
+    }
+
     // ───────────────────────── Filter & tampilan ─────────────────────────
     function matches(p) {
       const q = query.trim().toLowerCase();
@@ -385,6 +410,14 @@
       const near = nearbyInfo(p).map(([label, { p: n, d }]) =>
         `<div style="display:flex;justify-content:space-between;gap:8px;"><span style="color:#64748b;">${label}</span>
          <a href="#" data-go="${esc(n.id)}" style="color:#0f172a;font-weight:600;text-decoration:none;text-align:right;">${esc(n.name)} · ${fmtKm(d)}</a></div>`).join('');
+      const recs = places.filter((x) => x.id !== p.id && !TRANSPORT.includes(x.category))
+        .map((x) => ({ x, d: distanceKm(p, x) })).sort((a, b) => a.d - b.d).slice(0, 3);
+      const recHtml = recs.map(({ x, d }) =>
+        `<a href="#" data-go="${esc(x.id)}" style="display:flex;align-items:center;gap:7px;padding:5px 6px;border-radius:8px;text-decoration:none;color:#0f172a;background:#fff;border:1px solid #e2e8f0;">
+           <span style="display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 4px;border-radius:999px;background:${catColor(x.category)};color:#fff;font-size:10px;font-weight:700;">${esc(labels[x.id])}</span>
+           <span style="flex:1;min-width:0;"><span style="display:block;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(x.name)}</span>
+           <span style="display:block;font-size:10.5px;color:#64748b;">${esc(x.category)}${x.visited ? ' · sudah' : ''}</span></span>
+           <span style="font-size:11px;font-weight:600;color:#334155;white-space:nowrap;">${fmtKm(d)}</span></a>`).join('');
       return `
         <div style="min-width:230px;max-width:280px;font-family:'Inter',sans-serif;">
           <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
@@ -398,9 +431,9 @@
           ${p.note ? `<p style="margin:0 0 5px;font-size:11.5px;color:#475569;">${esc(p.note)}</p>` : ''}
           ${p.addedBy ? `<p style="margin:0 0 5px;font-size:11px;color:#64748b;">Ditambahkan oleh ${esc(p.addedBy)}</p>` : ''}
           ${near ? `<div style="font-size:11px;display:grid;gap:3px;margin:6px 0 8px;padding:6px 8px;background:#f8fafc;border-radius:8px;">${near}</div>` : ''}
+          ${recHtml ? `<div style="margin:0 0 8px;"><p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#334155;">Rekomendasi terdekat</p><div style="display:grid;gap:4px;">${recHtml}</div></div>` : ''}
           <div style="display:flex;flex-wrap:wrap;gap:4px;padding-top:7px;border-top:1px solid #e2e8f0;">
             <a class="pop-btn" href="${routeUrl(p)}" target="_blank" rel="noopener noreferrer" style="background:#059669;color:#fff;">Rute</a>
-            <a class="pop-btn" href="${osmUrl(p)}" target="_blank" rel="noopener noreferrer" style="background:#0f172a;color:#fff;">OSM</a>
             <a class="pop-btn" href="${gmapsUrl(p)}" target="_blank" rel="noopener noreferrer" style="background:#e2e8f0;color:#0f172a;">Google Maps</a>
             <button class="pop-btn" data-edit="${esc(p.id)}" style="background:#fff;color:#0f172a;box-shadow:inset 0 0 0 1px #cbd5e1;">Edit</button>
           </div>
@@ -415,7 +448,7 @@
         let m = markers[p.id];
         if (!m) {
           m = L.marker([p.lat, p.lng], { riseOnHover: true });
-          m.bindPopup(() => popupHtml(byId(p.id) || p), { maxWidth: 300 });
+          m.bindPopup(() => popupHtml(byId(p.id) || p), { maxWidth: 300, maxHeight: Math.max(260, Math.min(460, window.innerHeight - 160)), autoPanPadding: [20, 20] });
           m.on('click', () => setActive(p.id));
           markers[p.id] = m;
         }
@@ -473,10 +506,11 @@
               ${p.hours ? `<p class="text-[11px] text-slate-500 mt-1"><span class="font-medium text-slate-700">Jam:</span> ${esc(p.hours)}</p>` : ''}
               ${p.note ? `<p class="text-[11px] text-slate-600 mt-1 italic">${esc(p.note)}</p>` : ''}
               ${near ? `<p class="text-[11px] text-slate-500 mt-1">${near}</p>` : ''}
-              <div class="flex gap-1.5 mt-2">
+              <div class="flex flex-wrap gap-1.5 mt-2">
                 <button type="button" data-toggle-visit="${esc(p.id)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${p.visited ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">${p.visited ? 'Sudah dikunjungi' : 'Tandai sudah'}</button>
                 <button type="button" data-edit="${esc(p.id)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer">Edit</button>
                 <a href="${routeUrl(p)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100">Rute</a>
+                <button type="button" data-delete="${esc(p.id)}" class="ml-auto px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-red-200 bg-white text-red-600 hover:bg-red-50 cursor-pointer">Hapus</button>
               </div>
             </div>
           </div>
@@ -503,7 +537,7 @@
       if (!p || !map) return;
       setActive(id);
       map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), TRANSPORT.includes(p.category) ? 15 : 16), { duration: 0.6 });
-      markers[id].openPopup();
+      map.once('moveend', () => { if (markers[id] && activeId === id) markers[id].openPopup(); });
       const card = document.querySelector(`[data-place-id="${CSS.escape(id)}"]`);
       if (card) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
@@ -831,6 +865,8 @@
       if (tv) { e.stopPropagation(); toggleVisited(tv.dataset.toggleVisit); return; }
       const ed = e.target.closest('[data-edit]');
       if (ed) { e.stopPropagation(); openForm(ed.dataset.edit); return; }
+      const del = e.target.closest('[data-delete]');
+      if (del) { e.stopPropagation(); deletePlaceNow(del.dataset.delete); return; }
       if (e.target.closest('a')) return;
       const card = e.target.closest('.place-card');
       if (card) focusPlace(card.dataset.placeId);
@@ -885,12 +921,7 @@
       const lat = parseFloat($('f-lat').value.replace(',', '.')), lng = parseFloat($('f-lng').value.replace(',', '.'));
       if (Number.isFinite(lat) && Number.isFinite(lng)) setFormPoint(lat, lng, { fly: true });
     }));
-    $('delete-btn').addEventListener('click', async () => {
-      const p = byId(editingId);
-      if (!p || !window.confirm(`Hapus “${p.name}” dari peta?`)) return;
-      try { await removePlace(p.id); closeForm(); renderAll(); toast('Lokasi dihapus'); }
-      catch (_) { toast('Gagal menghapus, coba lagi'); }
-    });
+    $('delete-btn').addEventListener('click', () => { if (editingId) deletePlaceNow(editingId); });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
       if (picking) stopPicking(); else if ($('form-panel').classList.contains('flex')) closeForm();
