@@ -81,6 +81,9 @@
           </div>
         </div>
         <div class="flex items-center gap-2 text-xs shrink-0">
+          <button id="settings-btn" type="button" aria-label="Pengaturan" title="Pengaturan" class="order-last w-9 h-9 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center justify-center cursor-pointer">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+          </button>
           <button id="sync-status" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-medium cursor-pointer">
             <span class="w-2 h-2 rounded-full bg-slate-400"></span><span>Memuat…</span>
           </button>
@@ -175,6 +178,17 @@
     </main>
   </div>
 
+  <!-- Pengaturan -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-[2000] bg-slate-900/60 items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl shadow-xl max-h-[92dvh] flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+        <h2 class="text-lg font-bold text-slate-900">Pengaturan</h2>
+        <button type="button" id="settings-close" class="px-3 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer">Selesai</button>
+      </div>
+      <div id="settings-body" class="flex-1 overflow-y-auto custom-scroll px-5 py-4 space-y-6" style="padding-bottom:max(16px, env(safe-area-inset-bottom))"></div>
+    </div>
+  </div>
+
   <!-- Bantuan status database -->
   <div id="help-modal" class="hidden fixed inset-0 z-[2000] bg-slate-900/60 items-center justify-center p-4">
     <div class="bg-white rounded-2xl p-5 w-full max-w-md space-y-3 shadow-xl max-h-[90vh] overflow-y-auto">
@@ -220,12 +234,27 @@
     const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
     const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
 
-    function catColor(cat) {
+    // ───────────────────────── Pengaturan (tersimpan di perangkat ini) ─────────────────────────
+    const DEFAULT_SETTINGS = {
+      colors: {},            // warna pin per kategori
+      activeColor: '#0f172a', // warna pin yang sedang dipilih
+      pinSize: 'md',         // sm | md | lg
+      pinContent: 'number',  // number | plain
+      visited: 'faded',      // faded | normal | hidden
+      showKa: true, kaColor: '#2563eb',
+      showWhoosh: true, whooshColor: '#e11d48'
+    };
+    let settings = { ...DEFAULT_SETTINGS };
+    try { settings = { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('jjb-settings') || '{}') }; } catch (_) {}
+    const saveSettings = () => lsSet('jjb-settings', JSON.stringify(settings));
+
+    function defaultCatColor(cat) {
       if (CAT_COLORS[cat]) return CAT_COLORS[cat];
       let h = 0;
       for (const ch of String(cat)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
       return EXTRA_COLORS[h % EXTRA_COLORS.length];
     }
+    const catColor = (cat) => settings.colors[cat] || defaultCatColor(cat);
     const gmapsUrl = (p) => p.link || `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
     const routeUrl = (p) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 
@@ -436,16 +465,18 @@
     }
 
     function pinIcon(p, active) {
-      const bg = active ? '#0f172a' : catColor(p.category);
-      const size = active ? 38 : 32;
-      const label = labels[p.id] || '';
-      const fs = label.length > 2 ? 10 : label.length > 1 ? 11 : 12;
+      const bg = active ? settings.activeColor : catColor(p.category);
+      const base = { sm: 26, md: 32, lg: 40 }[settings.pinSize] || 32;
+      const size = active ? base + 6 : base;
+      const label = settings.pinContent === 'number' ? (labels[p.id] || '') : '';
+      const fs = Math.round((label.length > 2 ? 10 : label.length > 1 ? 11 : 12) * size / 32);
       const ring = active ? '0 0 0 5px rgba(15,23,42,.22)' : '0 4px 10px rgba(15,23,42,.28)';
-      const fade = p.visited && !active ? 'opacity:.6;' : '';
+      const fade = p.visited && !active && settings.visited === 'faded' ? 'opacity:.55;' : '';
+      const dot = label ? '' : `<span style="transform:rotate(45deg);width:${Math.round(size * 0.3)}px;height:${Math.round(size * 0.3)}px;border-radius:50%;background:#fff;"></span>`;
       return L.divIcon({
         className: 'custom-pin-icon',
         html: `<div style="${fade}width:${size}px;height:${size}px;border-radius:9999px 9999px 9999px 4px;transform:rotate(-45deg);background:${bg};border:2.5px solid #fff;box-shadow:${ring};display:flex;align-items:center;justify-content:center;">
-                 <span style="transform:rotate(45deg);color:#fff;font-weight:700;font-size:${fs}px;line-height:1;">${esc(label)}</span></div>`,
+                 ${label ? `<span style="transform:rotate(45deg);color:#fff;font-weight:700;font-size:${fs}px;line-height:1;">${esc(label)}</span>` : dot}</div>`,
         iconSize: [size, size], iconAnchor: [size / 2, size], popupAnchor: [0, -size]
       });
     }
@@ -510,7 +541,7 @@
         }
         m.setLatLng([p.lat, p.lng]);
         m.options.title = `${labels[p.id]}. ${p.name}`;
-        const show = matches(p) || p.id === activeId;
+        const show = (matches(p) && !(p.visited && settings.visited === 'hidden')) || p.id === activeId;
         if (show) {
           if (!map.hasLayer(m)) m.addTo(map);
           m.setIcon(pinIcon(p, p.id === activeId));
@@ -553,7 +584,7 @@
         const near = nearbyInfo(p).slice(0, 2).map(([label, { p: n, d }]) => `${label}: ${esc(n.name.replace('Stasiun ', ''))} (${fmtKm(d)})`).join(' • ');
         return `<article data-place-id="${esc(p.id)}" tabindex="0" class="place-card rounded-2xl border p-3 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 ${on ? 'border-slate-900 bg-slate-50 ring-2 ring-slate-900/15' : 'border-slate-200 bg-white hover:border-emerald-300 hover:bg-slate-50'} ${p.visited ? 'opacity-80' : ''}">
           <div class="flex items-start gap-2.5">
-            <span class="min-w-6 h-6 px-1 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" style="background:${on ? '#0f172a' : c}">${esc(labels[p.id])}</span>
+            <span class="min-w-6 h-6 px-1 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" style="background:${on ? settings.activeColor : c}">${esc(labels[p.id])}</span>
             <div class="min-w-0 flex-1">
               <h2 class="text-sm font-bold text-slate-900 leading-snug">${esc(p.name)}</h2>
               <div class="flex flex-wrap items-center gap-1.5 mt-1">
@@ -999,33 +1030,130 @@
       setTimeout(() => $('pass-input').focus(), 50);
     }
 
+    // ───────────────────────── Jendela pengaturan ─────────────────────────
+    let kaLayer = null, whooshLayer = null;
+    function applyRailSettings() {
+      if (!map || !kaLayer) return;
+      kaLayer.setStyle({ color: settings.kaColor });
+      whooshLayer.setStyle({ color: settings.whooshColor });
+      [[kaLayer, settings.showKa], [whooshLayer, settings.showWhoosh]].forEach(([l, on]) => {
+        if (on && !map.hasLayer(l)) l.addTo(map);
+        if (!on && map.hasLayer(l)) map.removeLayer(l);
+      });
+    }
+
+    function applySettings() {
+      saveSettings();
+      applyRailSettings();
+      renderAll();
+    }
+
+    const segBtn = (key, val, txt) => `<button type="button" data-set="${key}" data-val="${val}" class="flex-1 px-3 py-2.5 rounded-lg text-sm cursor-pointer ${settings[key] === val ? 'bg-white shadow font-semibold text-slate-900' : 'text-slate-600 font-medium'}">${txt}</button>`;
+    const seg = (key, opts) => `<div class="flex gap-1 p-1 rounded-xl bg-slate-100">${opts.map(([v, t]) => segBtn(key, v, t)).join('')}</div>`;
+    const toggle = (key, txt, sub) => `<label class="flex items-center justify-between gap-3 py-1 cursor-pointer"><span><span class="block text-sm font-medium text-slate-800">${txt}</span>${sub ? `<span class="block text-xs text-slate-500">${sub}</span>` : ''}</span>
+      <input type="checkbox" data-toggle="${key}" ${settings[key] ? 'checked' : ''} class="w-11 h-6 accent-emerald-600 cursor-pointer shrink-0" /></label>`;
+    const colorInput = (attr, val, label) => `<input type="color" ${attr} value="${val}" aria-label="${esc(label)}" class="w-11 h-11 rounded-lg border border-slate-300 bg-white p-1 cursor-pointer shrink-0" />`;
+
+    function renderSettings() {
+      const cats = [...new Set([...Object.keys(CAT_COLORS), ...places.map((p) => p.category)])].filter((c) => places.some((p) => p.category === c) || CAT_COLORS[c]);
+      const samplePin = (color, label) => `<span class="inline-flex items-center justify-center w-7 h-7 shrink-0" style="border-radius:9999px 9999px 9999px 4px;transform:rotate(-45deg);background:${color};border:2px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.25)"><span style="transform:rotate(45deg);color:#fff;font-size:10px;font-weight:700">${esc(label)}</span></span>`;
+      $('settings-body').innerHTML = `
+        <section class="space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Warna pin per kategori</h3>
+          <div class="space-y-2">
+            ${cats.map((c) => {
+              const n = places.filter((p) => p.category === c).length;
+              const custom = Boolean(settings.colors[c]);
+              return `<div class="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2">
+                ${samplePin(catColor(c), '')}
+                <span class="flex-1 min-w-0"><span class="block text-sm font-medium text-slate-800 truncate">${esc(c)}</span><span class="block text-xs text-slate-500">${n} tempat</span></span>
+                ${custom ? `<button type="button" data-reset-color="${esc(c)}" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2 py-2 cursor-pointer">Asli</button>` : ''}
+                ${colorInput(`data-color="${esc(c)}"`, catColor(c), 'Warna ' + c)}
+              </div>`;
+            }).join('')}
+            <div class="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2">
+              ${samplePin(settings.activeColor, '')}
+              <span class="flex-1"><span class="block text-sm font-medium text-slate-800">Pin yang sedang dipilih</span><span class="block text-xs text-slate-500">Warna saat tempat diklik</span></span>
+              ${colorInput('data-active-color', settings.activeColor, 'Warna pin terpilih')}
+            </div>
+          </div>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Tampilan pin</h3>
+          <div class="space-y-1.5"><p class="text-xs font-medium text-slate-600">Ukuran</p>${seg('pinSize', [['sm', 'Kecil'], ['md', 'Sedang'], ['lg', 'Besar']])}</div>
+          <div class="space-y-1.5"><p class="text-xs font-medium text-slate-600">Isi pin</p>${seg('pinContent', [['number', 'Nomor'], ['plain', 'Polos']])}</div>
+          <div class="space-y-1.5"><p class="text-xs font-medium text-slate-600">Tempat yang sudah dikunjungi</p>${seg('visited', [['faded', 'Pudar'], ['normal', 'Biasa'], ['hidden', 'Sembunyikan']])}</div>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Jalur kereta (skematis)</h3>
+          <div class="flex items-center gap-3">${colorInput('data-rail-color="kaColor"', settings.kaColor, 'Warna jalur KA')}<div class="flex-1">${toggle('showKa', 'Jalur Kereta Api', 'Padalarang – Bandung – Kiaracondong')}</div></div>
+          <div class="flex items-center gap-3">${colorInput('data-rail-color="whooshColor"', settings.whooshColor, 'Warna lintas Whoosh')}<div class="flex-1">${toggle('showWhoosh', 'Lintas Whoosh', 'Padalarang – Tegalluar')}</div></div>
+        </section>
+
+        <section class="space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Lainnya</h3>
+          <label class="block text-xs font-medium text-slate-600">Nama kamu (otomatis di "Ditambahkan oleh")
+            <input id="set-name" type="text" maxlength="40" class="field mt-1.5" value="${esc(lsGet(LS.by) || '')}" placeholder="mis. Yoga" />
+          </label>
+          <label class="flex items-center justify-between gap-3 py-1 cursor-pointer"><span><span class="block text-sm font-medium text-slate-800">Nyalakan lokasi saya saat dibuka</span><span class="block text-xs text-slate-500">Hanya jika izin lokasi sudah diberikan</span></span>
+            <input type="checkbox" id="set-autoloc" ${lsGet(LS.loc) === '1' ? 'checked' : ''} class="w-11 h-6 accent-emerald-600 cursor-pointer shrink-0" /></label>
+        </section>
+
+        <section class="pt-2 border-t border-slate-200 space-y-2">
+          <button type="button" id="settings-reset" class="w-full px-4 py-3 rounded-xl border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">Kembalikan tampilan awal</button>
+          <p class="text-xs text-slate-500 text-center">Pengaturan tersimpan di perangkat ini. Data lokasi tetap tersinkron bersama.</p>
+        </section>`;
+    }
+
+    function openSettings() {
+      renderSettings();
+      $('settings-modal').classList.remove('hidden'); $('settings-modal').classList.add('flex');
+    }
+    function closeSettings() { $('settings-modal').classList.add('hidden'); $('settings-modal').classList.remove('flex'); }
+
+    function bindSettings() {
+      const body = $('settings-body');
+      body.addEventListener('input', (e) => {
+        const t = e.target;
+        if (t.dataset.color) { settings.colors[t.dataset.color] = t.value; const pin = t.parentElement.firstElementChild; if (pin) pin.style.background = t.value; applySettings(); }
+        else if (t.hasAttribute('data-active-color')) { settings.activeColor = t.value; applySettings(); }
+        else if (t.dataset.railColor) { settings[t.dataset.railColor] = t.value; applySettings(); }
+        else if (t.id === 'set-name') lsSet(LS.by, t.value.trim());
+      });
+      body.addEventListener('change', (e) => {
+        const t = e.target;
+        if (t.dataset.color) renderSettings();
+        if (t.dataset.toggle) { settings[t.dataset.toggle] = t.checked; applySettings(); }
+        if (t.id === 'set-autoloc') lsSet(LS.loc, t.checked ? '1' : '0');
+      });
+      body.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-set]');
+        if (b) { settings[b.dataset.set] = b.dataset.val; applySettings(); renderSettings(); return; }
+        const r = e.target.closest('[data-reset-color]');
+        if (r) { delete settings.colors[r.dataset.resetColor]; applySettings(); renderSettings(); return; }
+        if (e.target.closest('#settings-reset')) { settings = { ...DEFAULT_SETTINGS, colors: {} }; applySettings(); renderSettings(); toast('Tampilan dikembalikan ke awal'); }
+      });
+      $('settings-btn').addEventListener('click', openSettings);
+      $('settings-close').addEventListener('click', closeSettings);
+      $('settings-modal').addEventListener('click', (e) => { if (e.target.id === 'settings-modal') closeSettings(); });
+    }
+
     // ───────────────────────── Peta ─────────────────────────
     function initMap() {
       map = L.map('map', { zoomControl: true }).setView([-6.9095, 107.6115], 13);
       const attrOsm = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-      const carto = { subdomains: 'abcd', maxZoom: 20, attribution: attrOsm + ' &copy; <a href="https://carto.com/attributions">CARTO</a>' };
-      const bases = {
-        'OpenStreetMap': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: attrOsm }),
-        'CARTO Voyager': L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', carto),
-        'CARTO Terang': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', carto),
-        'OSM Humanitarian': L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', { maxZoom: 19, attribution: attrOsm + ', HOT' })
-      };
-      // Dari file lokal (file://) server OSM menolak; di Vercel (https) OSM tampil normal.
-      const saved = lsGet(LS.base);
-      const start = saved && bases[saved] && !(location.protocol === 'file:' && saved === 'OpenStreetMap')
-        ? saved : (location.protocol === 'file:' ? 'CARTO Voyager' : 'OpenStreetMap');
-      bases[start].addTo(map);
-      map.on('baselayerchange', (e) => lsSet(LS.base, e.name));
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: attrOsm }).addTo(map);
 
       // Jalur skematis (titik-titik stasiun asli, garis disederhanakan)
       const kaLine = [[-6.8425, 107.4974], [-6.8858, 107.5416], [-6.9139, 107.5857], [-6.9145, 107.6025], [-6.9180, 107.6305], [-6.9249, 107.6462]];
-      const kaLayer = L.polyline([...kaLine, [-6.9405, 107.6890]], { color: '#2563eb', weight: 4, opacity: 0.5, dashArray: '8 6' })
+      kaLayer = L.polyline([...kaLine, [-6.9405, 107.6890]], { color: '#2563eb', weight: 4, opacity: 0.5, dashArray: '8 6' })
         .bindTooltip('Jalur KA Padalarang–Bandung–Kiaracondong (skematis)', { sticky: true });
       const wp = [-6.8425, 107.4974], wt = [-6.9727, 107.7538];
-      const whooshLayer = L.polyline([wp, [-6.8790, 107.5450], [-6.9450, 107.6150], [-6.9650, 107.6950], wt], { color: '#e11d48', weight: 4, opacity: 0.45, dashArray: '2 8', lineCap: 'round' })
+      whooshLayer = L.polyline([wp, [-6.8790, 107.5450], [-6.9450, 107.6150], [-6.9650, 107.6950], wt], { color: '#e11d48', weight: 4, opacity: 0.45, dashArray: '2 8', lineCap: 'round' })
         .bindTooltip('Lintas Whoosh Padalarang–Tegalluar (skematis)', { sticky: true });
-      kaLayer.addTo(map); whooshLayer.addTo(map);
-      L.control.layers(bases, { 'Jalur KA (skematis)': kaLayer, 'Lintas Whoosh (skematis)': whooshLayer }).addTo(map);
+      applyRailSettings();
       L.control.scale({ imperial: false }).addTo(map);
       addMapButtons();
 
@@ -1110,6 +1238,7 @@
         : `https://www.google.com/maps/@${c.lat.toFixed(5)},${c.lng.toFixed(5)},15z`;
     });
     $('sync-status').addEventListener('click', showHelp);
+    bindSettings();
     $('help-close').addEventListener('click', () => { $('help-modal').classList.add('hidden'); $('help-modal').classList.remove('flex'); });
     $('pick-map-btn').addEventListener('click', startPicking);
     $('pick-cancel').addEventListener('click', stopPicking);
@@ -1130,7 +1259,7 @@
     $('delete-btn').addEventListener('click', () => { if (editingId) deletePlaceNow(editingId); });
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      if (picking) stopPicking(); else if ($('form-panel').classList.contains('flex')) closeForm();
+      if (!$('settings-modal').classList.contains('hidden')) closeSettings(); else if (picking) stopPicking(); else if ($('form-panel').classList.contains('flex')) closeForm();
     });
     $('pass-form').addEventListener('submit', async (e) => {
       e.preventDefault();
