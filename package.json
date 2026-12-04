@@ -1,0 +1,7 @@
+{
+  "name": "jalan-jalan-bandung",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Peta jalan-jalan Bandung bersama (Leaflet + OpenStreetMap + Vercel)",
+  "engines": { "node": ">=18" }
+}

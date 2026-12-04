@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#059669" />
+  <title>Jalan-jalan Bandung</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzA1OTY2OSIvPgogIDxwYXRoIGQ9Ik05NiAzNjAgTDIwMCAyNTAgTDI2MiAzMDQgTDMzOCAyMTQgTDQxNiAzMDAgTDQxNiA0MTYgTDk2IDQxNiBaIiBmaWxsPSIjMDQ3ODU3Ii8+CiAgPHBhdGggZD0iTTI1NiA5MmMtNjIgMC0xMTAgNDgtMTEwIDEwOCAwIDgyIDExMCAxOTYgMTEwIDE5NnMxMTAtMTE0IDExMC0xOTZjMC02MC00OC0xMDgtMTEwLTEwOHoiIGZpbGw9IiNmZmYiLz4KICA8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyMDAiIHI9IjQ0IiBmaWxsPSIjZTExZDQ4Ii8+Cjwvc3ZnPg==" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="data:image/png;base64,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" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Jalan-jalan" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] } } } };
+  </script>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'" />
+
+  <style>
+    html, body { font-family: 'Inter', system-ui, -apple-system, sans-serif; height: 100%; margin: 0; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 9999px; }
+    .leaflet-popup-content-wrapper { border-radius: 14px; padding: 4px; box-shadow: 0 12px 28px -6px rgba(15,23,42,.22); border: 1px solid #e2e8f0; }
+    .leaflet-popup-content { margin: 10px 12px; line-height: 1.45; }
+    .custom-pin-icon { background: transparent; border: none; }
+    .leaflet-control-layers-expanded { font-size: 13px; border-radius: 12px; padding: 8px 10px; }
+    .chip-row { scrollbar-width: none; }
+    .chip-row::-webkit-scrollbar { display: none; }
+    #map.picking, #map.picking .leaflet-interactive { cursor: crosshair; }
+    .pop-btn { display: inline-block; padding: 5px 9px; border-radius: 8px; font-size: 11.5px; font-weight: 600; text-decoration: none; border: 0; cursor: pointer; font-family: inherit; }
+    .field { width: 100%; border-radius: 12px; border: 1px solid #cbd5e1; background: #fff; padding: 9px 12px; font-size: 16px; color: #1e293b; }
+    .field:focus { outline: none; border-color: #10b981; box-shadow: 0 0 0 3px rgba(16,185,129,.2); }
+    @media (min-width: 640px) { .field { font-size: 14px; } }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased overflow-x-hidden">
+  <div class="min-h-screen lg:h-screen flex flex-col">
+    <header class="bg-white border-b border-slate-200 px-4 sm:px-6 py-3 z-20 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzA1OTY2OSIvPgogIDxwYXRoIGQ9Ik05NiAzNjAgTDIwMCAyNTAgTDI2MiAzMDQgTDMzOCAyMTQgTDQxNiAzMDAgTDQxNiA0MTYgTDk2IDQxNiBaIiBmaWxsPSIjMDQ3ODU3Ii8+CiAgPHBhdGggZD0iTTI1NiA5MmMtNjIgMC0xMTAgNDgtMTEwIDEwOCAwIDgyIDExMCAxOTYgMTEwIDE5NnMxMTAtMTE0IDExMC0xOTZjMC02MC00OC0xMDgtMTEwLTEwOHoiIGZpbGw9IiNmZmYiLz4KICA8Y2lyY2xlIGN4PSIyNTYiIGN5PSIyMDAiIHI9IjQ0IiBmaWxsPSIjZTExZDQ4Ii8+Cjwvc3ZnPg==" alt="" class="w-10 h-10 rounded-xl shadow-sm shrink-0" />
+          <div>
+            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">Jalan-jalan Bandung</h1>
+            <p class="text-xs text-slate-500">Peta kuliner, hotel &amp; transportasi kita — tambah tempat baru kapan saja.</p>
+          </div>
+        </div>
+        <div class="flex items-center flex-wrap gap-2 text-xs">
+          <button id="sync-status" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 border border-slate-200 font-medium cursor-pointer">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span><span>Memuat…</span>
+          </button>
+          <button id="fit-all-btn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 font-medium text-slate-700 transition cursor-pointer">Semua Pin</button>
+          <button id="add-btn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition cursor-pointer">+ Tambah Lokasi</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 flex flex-col lg:flex-row min-h-0">
+      <aside class="relative w-full lg:w-[400px] xl:w-[430px] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col max-h-[48vh] lg:max-h-none z-10">
+        <div class="p-3.5 border-b border-slate-100 space-y-2.5 bg-slate-50/60">
+          <input id="search-input" type="search" placeholder="Cari nama tempat, jalan, catatan…" class="field" />
+          <div id="category-filters" class="chip-row flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+          <div id="visit-filters" class="flex gap-1 text-xs"></div>
+        </div>
+        <div id="place-list" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2.5"></div>
+
+        <!-- Panel tambah / edit lokasi -->
+        <div id="form-panel" class="hidden fixed inset-0 lg:absolute z-[1000] bg-white flex-col">
+          <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200">
+            <h2 id="form-title" class="text-base font-bold text-slate-900">Tambah Lokasi</h2>
+            <button type="button" data-close-form class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer">Tutup</button>
+          </div>
+          <form id="place-form" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3.5" novalidate>
+            <section class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-2.5">
+              <p class="text-xs font-semibold text-slate-700">1. Ambil lokasi dari Google Maps</p>
+              <p class="text-[11px] text-slate-500 leading-relaxed">Di Google Maps: buka tempatnya → <b>Bagikan</b> → <b>Salin link</b>, lalu tempel di bawah. Bisa juga ketik nama tempat atau koordinat.</p>
+              <textarea id="geo-query" rows="2" class="field" placeholder="https://maps.app.goo.gl/…  atau  nama tempat  atau  -6.9175, 107.6090"></textarea>
+              <div class="flex flex-wrap gap-2">
+                <button id="paste-btn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium hover:bg-slate-100 cursor-pointer">Tempel</button>
+                <button id="geo-search-btn" type="button" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold cursor-pointer">Ambil lokasi</button>
+                <a id="open-gmaps-btn" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium hover:bg-slate-100">Buka Google Maps</a>
+              </div>
+              <div id="geo-results" class="space-y-1"></div>
+              <p class="text-[11px] text-slate-500 pt-1">Atau tentukan sendiri:</p>
+              <div class="flex flex-wrap gap-2">
+                <button id="pick-map-btn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium hover:bg-slate-100 cursor-pointer">Pilih di peta</button>
+                <button id="my-loc-btn" type="button" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium hover:bg-slate-100 cursor-pointer">Lokasi saya sekarang</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="text-xs text-slate-600">Latitude<input id="f-lat" type="text" inputmode="decimal" class="field mt-1" placeholder="-6.9147" /></label>
+                <label class="text-xs text-slate-600">Longitude<input id="f-lng" type="text" inputmode="decimal" class="field mt-1" placeholder="107.6098" /></label>
+              </div>
+              <p class="text-[11px] text-slate-500">Pin merah di peta bisa digeser kalau titiknya kurang pas.</p>
+            </section>
+
+            <section class="space-y-3">
+              <p class="text-xs font-semibold text-slate-700">2. Detail tempat</p>
+              <label class="block text-xs text-slate-600">Nama tempat *<input id="f-name" type="text" class="field mt-1" maxlength="120" /></label>
+              <label class="block text-xs text-slate-600">Kategori
+                <select id="f-category" class="field mt-1"></select>
+              </label>
+              <label id="f-newcat-wrap" class="hidden block text-xs text-slate-600">Nama kategori baru<input id="f-newcat" type="text" class="field mt-1" maxlength="40" placeholder="mis. Kafe, Wisata Alam, Belanja" /></label>
+              <label class="block text-xs text-slate-600">Alamat<textarea id="f-address" rows="2" class="field mt-1" maxlength="300"></textarea></label>
+              <label class="block text-xs text-slate-600">Link Google Maps<input id="f-link" type="url" class="field mt-1" maxlength="600" placeholder="Terisi otomatis dari link yang ditempel" /></label>
+              <label class="block text-xs text-slate-600">Jam buka<input id="f-hours" type="text" class="field mt-1" maxlength="200" placeholder="mis. Senin–Minggu, 10.00–22.00 WIB" /></label>
+              <label class="block text-xs text-slate-600">Catatan<textarea id="f-note" rows="2" class="field mt-1" maxlength="500" placeholder="Menu andalan, kisaran harga, rencana tanggal…"></textarea></label>
+              <div class="grid grid-cols-2 gap-2 items-end">
+                <label class="block text-xs text-slate-600">Ditambahkan oleh<input id="f-by" type="text" class="field mt-1" maxlength="40" placeholder="Nama kamu" /></label>
+                <label class="flex items-center gap-2 text-sm text-slate-700 py-2.5"><input id="f-visited" type="checkbox" class="w-5 h-5 accent-emerald-600" /> Sudah dikunjungi</label>
+              </div>
+            </section>
+
+            <p id="form-error" class="hidden text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
+            <div class="flex gap-2 pt-1 pb-2">
+              <button id="save-btn" type="submit" class="flex-1 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer">Simpan Lokasi</button>
+              <button id="delete-btn" type="button" class="hidden px-4 py-3 rounded-xl border border-red-300 text-red-700 font-semibold hover:bg-red-50 cursor-pointer">Hapus</button>
+            </div>
+          </form>
+        </div>
+      </aside>
+
+      <section class="relative flex-1 min-h-[420px] lg:min-h-0">
+        <div id="map" class="w-full h-full z-0"></div>
+
+        <div id="pick-hint" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-[700] bg-slate-900 text-white text-sm rounded-2xl px-4 py-2.5 shadow-lg items-center gap-3 w-max max-w-[92%]">
+          <span>Ketuk peta untuk memilih titik lokasi</span>
+          <button id="pick-cancel" type="button" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 font-semibold cursor-pointer">Batal</button>
+        </div>
+
+        <div id="toast" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-[800] bg-slate-900 text-white text-sm rounded-xl px-4 py-2.5 shadow-lg max-w-[92%]"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Bantuan status database -->
+  <div id="help-modal" class="hidden fixed inset-0 z-[2000] bg-slate-900/60 items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-5 w-full max-w-md space-y-3 shadow-xl max-h-[90vh] overflow-y-auto">
+      <h2 id="help-title" class="text-lg font-bold text-slate-900"></h2>
+      <div id="help-body" class="text-sm text-slate-700 space-y-2 leading-relaxed"></div>
+      <button type="button" id="help-close" class="w-full px-4 py-3 rounded-xl bg-slate-900 text-white font-semibold cursor-pointer">Mengerti</button>
+    </div>
+  </div>
+
+  <!-- Kode sandi bersama -->
+  <div id="pass-modal" class="hidden fixed inset-0 z-[2000] bg-slate-900/60 items-center justify-center p-4">
+    <form id="pass-form" class="bg-white rounded-2xl p-5 w-full max-w-sm space-y-3 shadow-xl">
+      <h2 class="text-lg font-bold text-slate-900">Masukkan kode sandi</h2>
+      <p class="text-sm text-slate-600">Peta ini khusus untuk kita berdua. Kode sandinya diatur di Vercel (APP_PASSCODE).</p>
+      <input id="pass-input" type="password" class="field" autocomplete="current-password" />
+      <p id="pass-error" class="hidden text-sm text-red-700">Kode sandi salah, coba lagi.</p>
+      <button type="submit" class="w-full px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold cursor-pointer">Masuk</button>
+    </form>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>if (!window.L) document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>');</script>
+  <script>if (!window.L) document.write('<script src="vendor/leaflet/leaflet.js"><\/script>');</script>
+  <script>
+    // Data awal (cadangan bila database belum tersambung)
+    window.SEED_PLACES = [{"id":"sendja-bengawan","name":"Sendja Bengawan Reflexology & Wellness","category":"Relaksasi","address":"Jl. Bengawan No.33, Cihapit, Kec. Bandung Wetan, Kota Bandung, Jawa Barat 40114","hours":"Senin–Minggu, 09.00–22.00 WIB","note":"","lat":-6.9068,"lng":107.6194,"visited":false,"addedBy":"","createdAt":1796256000000,"updatedAt":1796256000000},{"id":"sendja-dago","name":"Sendja Dago Reflexology & Wellness","category":"Relaksasi","address":"Jl. Pager Gunung No.18, Lebakgede, Kecamatan Coblong, Kota Bandung, Jawa Barat 40132","hours":"Senin–Minggu, 09.00–22.00 WIB","note":"","lat":-6.8938,"lng":107.6147,"visited":false,"addedBy":"","createdAt":1796256001000,"updatedAt":1796256001000},{"id":"sendja-hutanika","name":"Sendja HUTANIKA Reflexology & Wellness","category":"Relaksasi","address":"Jl. Asia Afrika No.91-97, Kb. Pisang, Kec. Sumur Bandung, Kota Bandung, Jawa Barat 40261","hours":"Senin–Minggu, 09.00–22.00 WIB","note":"","lat":-6.9214,"lng":107.6123,"visited":false,"addedBy":"","createdAt":1796256002000,"updatedAt":1796256002000},{"id":"makio-sushi","name":"Makio Sushi Bar","category":"Kuliner","address":"Jl. Rasamala No.13, Cihapit, Kec. Bandung Wetan, Kota Bandung, Jawa Barat 40114","hours":"Senin–Jumat 11.00–19.00 WIB, Sabtu–Minggu 11.00–20.00 WIB","note":"","lat":-6.9062,"lng":107.6215,"visited":false,"addedBy":"","createdAt":1796256003000,"updatedAt":1796256003000},{"id":"sop-burtok","name":"SOP BURTOK Bandung","category":"Kuliner","address":"Jl. Aceh No.44, Babakan Ciamis, Kec. Sumur Bandung, Kota Bandung, Jawa Barat 40117","hours":"Senin–Minggu, 08.00–23.30 WIB","note":"","lat":-6.9125,"lng":107.6138,"visited":false,"addedBy":"","createdAt":1796256004000,"updatedAt":1796256004000},{"id":"bebek-ali-borme","name":"Bebek Ali Borme","category":"Kuliner","address":"Jl. Teuku Umar No.6, Lebakgede, Kecamatan Coblong, Kota Bandung, Jawa Barat 40132","hours":"Senin–Kamis & Sabtu–Minggu 10.00–23.00 WIB, Jumat 13.00–23.00 WIB","note":"","lat":-6.8942,"lng":107.6164,"visited":false,"addedBy":"","createdAt":1796256005000,"updatedAt":1796256005000},{"id":"bmb-burger","name":"BBQ Mountain Boys Burger","category":"Kuliner","address":"The Tripark, Jl. Paskal HyperSquare No.25-27, Ciroyom, Kec. Andir, Kota Bandung, Jawa Barat 40181","hours":"Senin–Sabtu 10.00–20.30 WIB, Minggu 09.00–20.30 WIB","note":"","lat":-6.9154,"lng":107.5943,"visited":false,"addedBy":"","createdAt":1796256006000,"updatedAt":1796256006000},{"id":"tahu-priangan","name":"Toko Tahu Priangan","category":"Bolu & Oleh-oleh","address":"Ruko Paskal Hypersquare, Jl. Pasir Kaliki Blok G.2, Kec. Andir, Kota Bandung, Jawa Barat 40181","hours":"Senin–Minggu, 06.00–22.00 WIB","note":"","lat":-6.9152,"lng":107.5955,"visited":false,"addedBy":"","createdAt":1796256007000,"updatedAt":1796256007000},{"id":"tji-laki-9","name":"TJI LAKI 9 TOKO BOLU & KUE","category":"Bolu & Oleh-oleh","address":"Jl. Cilaki No.9, Cihapit, Kec. Bandung Wetan, Kota Bandung, Jawa Barat 40115","hours":"Senin–Minggu, 08.00–15.00 WIB","note":"","lat":-6.90672,"lng":107.62026,"visited":false,"addedBy":"","createdAt":1796256008000,"updatedAt":1796256008000},{"id":"tjitarum","name":"TJITARUM TOKO BOLU & KUE","category":"Bolu & Oleh-oleh","address":"Jl. Cilaki No.9, Cihapit, Kec. Bandung Wetan, Kota Bandung, Jawa Barat 40115","hours":"Senin–Minggu, 08.00–15.00 WIB","note":"","lat":-6.90666,"lng":107.62036,"visited":false,"addedBy":"","createdAt":1796256009000,"updatedAt":1796256009000},{"id":"abah-harja","name":"Rumah Makan Abah Harja Burangrang","category":"Kuliner","address":"Jl. Halimun No.8, Malabar, Kec. Lengkong, Kota Bandung, Jawa Barat 40262","hours":"Senin–Jumat 10.00–21.00 WIB, Sabtu–Minggu 09.00–21.00 WIB","note":"","lat":-6.9248,"lng":107.6218,"visited":false,"addedBy":"","createdAt":1796256010000,"updatedAt":1796256010000},{"id":"imah-babaturan","name":"Warung Kopi Imah Babaturan 1","category":"Kuliner","address":"Jl. Kebon Bibit No.3, Tamansari, Kec. Bandung Wetan, Kota Bandung, Jawa Barat 40116","hours":"Senin–Minggu, 07.00–22.00 WIB","note":"","lat":-6.8981,"lng":107.6132,"visited":false,"addedBy":"","createdAt":1796256011000,"updatedAt":1796256011000},{"id":"mannaka","name":"Mannaka Bandung","category":"Kuliner","address":"Jl. Purnawarman No.54, Tamansari, Kec. Bandung Wetan, Kota Bandung, Jawa Barat 40117","hours":"Senin–Minggu, 09.00–22.00 WIB","note":"","lat":-6.9098,"lng":107.6104,"visited":false,"addedBy":"","createdAt":1796256012000,"updatedAt":1796256012000},{"id":"yabe-izakaya","name":"Yabe! Izakaya","category":"Kuliner","address":"Jl. Pasir Kaliki No.23, Ciroyom, Kec. Cicendo, Kota Bandung, Jawa Barat 40172","hours":"Senin–Kamis 17.00–02.00 WIB, Jumat 17.00–03.00 WIB, Sabtu 11.00–03.00 WIB, Minggu 11.00–02.00 WIB","note":"","lat":-6.9136,"lng":107.5968,"visited":false,"addedBy":"","createdAt":1796256013000,"updatedAt":1796256013000},{"id":"whoosh-padalarang","name":"Stasiun Whoosh Padalarang","category":"Whoosh","address":"Kertajaya, Kec. Padalarang, Kab. Bandung Barat, Jawa Barat","hours":"Sesuai jadwal perjalanan — cek aplikasi/situs Whoosh","note":"Terintegrasi dengan KA Feeder ke Stasiun Bandung (±20 menit).","lat":-6.8425,"lng":107.4974,"visited":false,"addedBy":"","createdAt":1796256014000,"updatedAt":1796256014000},{"id":"whoosh-tegalluar","name":"Stasiun Whoosh Tegalluar Summarecon","category":"Whoosh","address":"Tegalluar, Kec. Bojongsoang, Kab. Bandung, Jawa Barat","hours":"Sesuai jadwal perjalanan — cek aplikasi/situs Whoosh","note":"Stasiun akhir Whoosh di sisi timur Bandung; lanjut dengan taksi/shuttle ke pusat kota.","lat":-6.9727,"lng":107.7538,"visited":false,"addedBy":"","createdAt":1796256015000,"updatedAt":1796256015000},{"id":"ka-bandung","name":"Stasiun Bandung (Hall)","category":"Kereta Api","address":"Jl. Stasiun Barat & Jl. Kebon Kawung, Pasir Kaliki, Kec. Cicendo, Kota Bandung, Jawa Barat","hours":"Sesuai jadwal perjalanan — cek aplikasi Access by KAI","note":"Stasiun utama KA jarak jauh & tujuan KA Feeder Whoosh. Pintu selatan (Jl. Stasiun Selatan) & utara (Jl. Kebon Kawung).","lat":-6.9145,"lng":107.6025,"visited":false,"addedBy":"","createdAt":1796256016000,"updatedAt":1796256016000},{"id":"ka-kiaracondong","name":"Stasiun Kiaracondong","category":"Kereta Api","address":"Babakan Surabaya, Kec. Kiaracondong, Kota Bandung, Jawa Barat","hours":"Sesuai jadwal perjalanan — cek aplikasi Access by KAI","note":"Banyak KA kelas ekonomi berangkat dari sini.","lat":-6.9249,"lng":107.6462,"visited":false,"addedBy":"","createdAt":1796256017000,"updatedAt":1796256017000},{"id":"ka-cikudapateuh","name":"Stasiun Cikudapateuh","category":"Kereta Api","address":"Kacapiring, Kec. Batununggal, Kota Bandung, Jawa Barat","hours":"Sesuai jadwal perjalanan — cek aplikasi Access by KAI","note":"Perhentian KA lokal Bandung Raya.","lat":-6.918,"lng":107.6305,"visited":false,"addedBy":"","createdAt":1796256018000,"updatedAt":1796256018000},{"id":"ka-ciroyom","name":"Stasiun Ciroyom","category":"Kereta Api","address":"Ciroyom, Kec. Andir, Kota Bandung, Jawa Barat","hours":"Sesuai jadwal perjalanan — cek aplikasi Access by KAI","note":"Perhentian KA lokal, dekat Pasar Ciroyom & Paskal.","lat":-6.9139,"lng":107.5857,"visited":false,"addedBy":"","createdAt":1796256019000,"updatedAt":1796256019000},{"id":"ka-cimahi","name":"Stasiun Cimahi","category":"Kereta Api","address":"Jl. Stasiun, Kec. Cimahi Tengah, Kota Cimahi, Jawa Barat","hours":"Sesuai jadwal perjalanan — cek aplikasi Access by KAI","note":"Perhentian KA lokal & sebagian KA jarak jauh.","lat":-6.8858,"lng":107.5416,"visited":false,"addedBy":"","createdAt":1796256020000,"updatedAt":1796256020000},{"id":"h-preanger","name":"Prama Grand Preanger Bandung","category":"Hotel","address":"Jl. Asia Afrika No.81, Braga, Kec. Sumur Bandung, Kota Bandung, Jawa Barat","hours":"Resepsionis 24 jam • check-in/out sesuai kebijakan hotel","note":"Hotel bersejarah di koridor Asia Afrika.","lat":-6.9213,"lng":107.611,"visited":false,"addedBy":"","createdAt":1796256021000,"updatedAt":1796256021000},{"id":"h-savoy","name":"Savoy Homann Bidakara Hotel","category":"Hotel","address":"Jl. Asia Afrika No.112, Kec. Regol, Kota Bandung, Jawa Barat","hours":"Resepsionis 24 jam • check-in/out sesuai kebijakan hotel","note":"Bangunan art deco dekat Alun-alun Bandung.","lat":-6.9219,"lng":107.6086,"visited":false,"addedBy":"","createdAt":1796256022000,"updatedAt":1796256022000},{"id":"h-crowne","name":"Crowne Plaza Bandung","category":"Hotel","address":"Jl. Lembong No.19, Braga, Kec. Sumur Bandung, Kota Bandung, Jawa Barat","hours":"Resepsionis 24 jam • check-in/out sesuai kebijakan hotel","note":"Dekat Jalan Braga & Jalan Aceh.","lat":-6.917,"lng":107.611,"visited":false,"addedBy":"","createdAt":1796256023000,"updatedAt":1796256023000},{"id":"h-hilton","name":"Hilton Bandung","category":"Hotel","address":"Jl. HOS. Tjokroaminoto No.41-43, Arjuna, Kec. Cicendo, Kota Bandung, Jawa Barat","hours":"Resepsionis 24 jam • check-in/out sesuai kebijakan hotel","note":"Dekat Stasiun Bandung dan Pasir Kaliki.","lat":-6.9091,"lng":107.598,"visited":false,"addedBy":"","createdAt":1796256024000,"updatedAt":1796256024000},{"id":"h-pullman","name":"Pullman Bandung Grand Central","category":"Hotel","address":"Jl. Diponegoro No.27, Citarum, Kec. Bandung Wetan, Kota Bandung, Jawa Barat","hours":"Resepsionis 24 jam • check-in/out sesuai kebijakan hotel","note":"Dekat Gedung Sate & area Cihapit.","lat":-6.902,"lng":107.619,"visited":false,"addedBy":"","createdAt":1796256025000,"updatedAt":1796256025000},{"id":"h-mercure","name":"Mercure Bandung City Centre","category":"Hotel","address":"Jl. Lengkong Besar No.8, Cikawao, Kec. Lengkong, Kota Bandung, Jawa Barat","hours":"Resepsionis 24 jam • check-in/out sesuai kebijakan hotel","note":"Di selatan Asia Afrika, dekat Lengkong.","lat":-6.9245,"lng":107.6118,"visited":false,"addedBy":"","createdAt":1796256026000,"updatedAt":1796256026000},{"id":"h-trans","name":"The Trans Luxury Hotel","category":"Hotel","address":"Jl. Gatot Subroto No.289, Cibangkong, Kec. Batununggal, Kota Bandung, Jawa Barat","hours":"Resepsionis 24 jam • check-in/out sesuai kebijakan hotel","note":"Satu kawasan dengan Trans Studio Mall.","lat":-6.9255,"lng":107.636,"visited":false,"addedBy":"","createdAt":1796256027000,"updatedAt":1796256027000},{"id":"h-padma","name":"Padma Hotel Bandung","category":"Hotel","address":"Jl. Ranca Bentang No.56-58, Ciumbuleuit, Kec. Cidadap, Kota Bandung, Jawa Barat","hours":"Resepsionis 24 jam • check-in/out sesuai kebijakan hotel","note":"Resor di Bandung utara dengan pemandangan lembah.","lat":-6.867,"lng":107.6045,"visited":false,"addedBy":"","createdAt":1796256028000,"updatedAt":1796256028000}];
+  </script>
+  <script>
+  {
+    // ───────────────────────── Konstanta & util ─────────────────────────
+    const CAT_COLORS = {
+      'Relaksasi': '#0d9488', 'Kuliner': '#059669', 'Bolu & Oleh-oleh': '#d97706',
+      'Hotel': '#7c3aed', 'Kereta Api': '#2563eb', 'Whoosh': '#e11d48'
+    };
+    const EXTRA_COLORS = ['#db2777', '#0891b2', '#65a30d', '#9333ea', '#ea580c', '#4f46e5', '#be123c', '#0f766e'];
+    const PREFIX = { 'Hotel': 'H', 'Kereta Api': 'K', 'Whoosh': 'W' };
+    const TRANSPORT = ['Kereta Api', 'Whoosh'];
+    const LS = { places: 'jjb-places', pass: 'jjb-passcode', by: 'jjb-added-by', base: 'jjb-basemap', migrated: 'jjb-migrated' };
+    const NEW_CAT = '__new__';
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+    const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+
+    function catColor(cat) {
+      if (CAT_COLORS[cat]) return CAT_COLORS[cat];
+      let h = 0;
+      for (const ch of String(cat)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+      return EXTRA_COLORS[h % EXTRA_COLORS.length];
+    }
+    const osmUrl = (p) => `https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=18/${p.lat}/${p.lng}`;
+    const gmapsUrl = (p) => p.link || `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+    const routeUrl = (p) => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+
+    function distanceKm(a, b) {
+      const R = 6371, rad = Math.PI / 180;
+      const dLat = (b.lat - a.lat) * rad, dLng = (b.lng - a.lng) * rad;
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    }
+    const fmtKm = (km) => (km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1).replace('.', ',')} km`);
+
+    let toastTimer;
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+
+    // ───────────────────────── State ─────────────────────────
+    let places = [];
+    let labels = {};
+    let mode = 'loading'; // 'cloud' | 'local'
+    let activeId = null, selectedCategory = 'Semua', visitFilter = 'Semua', query = '';
+    let editingId = null, picking = false, tempMarker = null;
+    let map;
+    const markers = {};
+
+    function computeLabels() {
+      labels = {};
+      const counters = {};
+      let n = 0;
+      [...places].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)).forEach((p) => {
+        const pre = PREFIX[p.category];
+        if (pre) { counters[pre] = (counters[pre] || 0) + 1; labels[p.id] = pre + counters[pre]; }
+        else labels[p.id] = String(++n);
+      });
+    }
+    const byId = (id) => places.find((p) => p.id === id);
+
+    // ───────────────────────── Penyimpanan ─────────────────────────
+    let syncReason = '';
+    function setStatus(kind, reason = '') {
+      syncReason = reason;
+      const el = $('sync-status');
+      const map_ = {
+        cloud: ['bg-emerald-50 text-emerald-700 border-emerald-200', 'bg-emerald-500', 'Tersinkron bersama'],
+        local: ['bg-amber-50 text-amber-800 border-amber-200', 'bg-amber-500', 'Hanya di perangkat ini — ketuk'],
+        error: ['bg-red-50 text-red-700 border-red-200', 'bg-red-500', 'Gagal tersambung — ketuk']
+      }[kind];
+      el.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-medium cursor-pointer ${map_[0]}`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full ${map_[1]}"></span><span>${map_[2]}</span>`;
+    }
+
+    const HELP = {
+      cloud: ['Database tersambung', '<p>Semua perubahan (tambah, edit, hapus, tandai dikunjungi) tersimpan di database dan muncul di semua perangkat yang membuka alamat ini. Perangkat lain ikut diperbarui tiap 30 detik.</p>'],
+      api_missing: ['File api/places.js belum ada', '<p>Perubahan sekarang <b>hanya tersimpan di browser ini</b>.</p><ol class="list-decimal pl-5 space-y-1"><li>Buka repo GitHub kamu → <b>Add file → Create new file</b>.</li><li>Nama file: <code>api/places.js</code> (pakai garis miring).</li><li>Tempel isi file <b>places.js</b> → <b>Commit changes</b>.</li><li>Tunggu Vercel selesai deploy (±1 menit), lalu muat ulang halaman ini.</li></ol>'],
+      db_missing: ['Database belum disambungkan', '<p>File API sudah ada, tapi database belum tersambung. Perubahan sekarang <b>hanya tersimpan di browser ini</b>.</p><ol class="list-decimal pl-5 space-y-1"><li>Vercel → proyek ini → tab <b>Storage</b> → <b>Create Database</b> → <b>Upstash for Redis</b> (gratis).</li><li>Setelah dibuat, klik <b>Connect Project</b> dan pilih proyek ini.</li><li><b>Settings → Environment Variables</b> → tambah <code>APP_PASSCODE</code> = kode sandi kalian.</li><li>Tab <b>Deployments</b> → titik tiga → <b>Redeploy</b>.</li></ol><p>Lokasi yang sudah kamu tambahkan di sini akan otomatis dipindah ke database begitu tersambung.</p>'],
+      file: ['Dibuka sebagai file', '<p>Halaman ini dibuka langsung dari folder, jadi tidak bisa tersambung ke database. Buka alamat Vercel kalian (…vercel.app) supaya data tersimpan bersama.</p>'],
+      offline: ['Tidak bisa tersambung', '<p>Server tidak bisa dihubungi (internet putus atau Vercel sedang bermasalah). Coba lagi sebentar. Perubahan yang kamu buat saat ini mungkin belum tersimpan.</p>']
+    };
+    function showHelp() {
+      const [title, body] = HELP[mode === 'cloud' ? 'cloud' : (syncReason || 'offline')] || HELP.offline;
+      $('help-title').textContent = title;
+      $('help-body').innerHTML = body;
+      $('help-modal').classList.remove('hidden'); $('help-modal').classList.add('flex');
+    }
+
+    function apiHeaders() {
+      return { 'Content-Type': 'application/json', 'x-passcode': lsGet(LS.pass) || '' };
+    }
+
+    function loadLocal() {
+      const raw = lsGet(LS.places);
+      if (raw) { try { return JSON.parse(raw); } catch (_) {} }
+      return (window.SEED_PLACES || []).map((p) => ({ ...p }));
+    }
+    const saveLocal = () => lsSet(LS.places, JSON.stringify(places));
+
+    /** Muat data. Kembalikan true bila berhasil. */
+    async function loadPlaces({ silent = false } = {}) {
+      if (location.protocol === 'file:') { useLocal('file'); return true; }
+      try {
+        let r = await fetch('api/places', { headers: apiHeaders(), cache: 'no-store' });
+        if (r.status === 401) { showPassModal(Boolean(lsGet(LS.pass))); return false; }
+        if (r.status === 404) { useLocal('api_missing'); return true; }
+        if (r.status === 503) { useLocal('db_missing'); return true; }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        let data = await r.json();
+
+        // Database baru: isi data awal sekali
+        if (!data.seeded) {
+          await fetch('api/places', { method: 'POST', headers: apiHeaders(), body: JSON.stringify({ seed: window.SEED_PLACES || [] }) });
+          r = await fetch('api/places', { headers: apiHeaders(), cache: 'no-store' });
+          data = await r.json();
+        }
+        mode = 'cloud';
+        setStatus('cloud');
+        places = data.places || [];
+        await migrateLocal();
+        return true;
+      } catch (err) {
+        if (mode === 'cloud') { if (!silent) setStatus('error', 'offline'); return false; }
+        useLocal('offline');
+        return true;
+      }
+    }
+    function useLocal(reason) { mode = 'local'; setStatus('local', reason); places = loadLocal(); }
+
+    /** Lokasi yang dulu ditambahkan saat belum ada database → kirim ke database sekali. */
+    async function migrateLocal() {
+      if (lsGet(LS.migrated)) return;
+      let local = [];
+      try { local = JSON.parse(lsGet(LS.places) || '[]'); } catch (_) {}
+      const seedIds = new Set((window.SEED_PLACES || []).map((p) => p.id));
+      const cloudIds = new Set(places.map((p) => p.id));
+      const extra = local.filter((p) => !seedIds.has(p.id) && !cloudIds.has(p.id));
+      let moved = 0;
+      for (const p of extra) {
+        try {
+          const r = await fetch('api/places', { method: 'POST', headers: apiHeaders(), body: JSON.stringify({ place: p }) });
+          if (r.ok) { places.push((await r.json()).place); moved++; }
+        } catch (_) {}
+      }
+      if (moved === extra.length) lsSet(LS.migrated, '1');
+      if (moved) toast(`${moved} lokasi dari perangkat ini dipindah ke database`);
+    }
+
+    async function persistPlace(place) {
+      if (mode === 'cloud') {
+        const r = await fetch('api/places', { method: 'POST', headers: apiHeaders(), body: JSON.stringify({ place }) });
+        const data = await r.json().catch(() => ({}));
+        if (r.status === 401) { showPassModal(true); throw new Error('Kode sandi diperlukan'); }
+        if (!r.ok) throw new Error(data.error || 'Gagal menyimpan');
+        return data.place;
+      }
+      const now = Date.now();
+      return { ...place, id: place.id || `p-${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`, createdAt: place.createdAt || now, updatedAt: now };
+    }
+
+    async function removePlace(id) {
+      if (mode === 'cloud') {
+        const r = await fetch('api/places?id=' + encodeURIComponent(id), { method: 'DELETE', headers: apiHeaders() });
+        if (!r.ok) throw new Error('Gagal menghapus');
+      }
+      places = places.filter((p) => p.id !== id);
+      if (mode === 'local') saveLocal();
+    }
+
+    // ───────────────────────── Filter & tampilan ─────────────────────────
+    function matches(p) {
+      const q = query.trim().toLowerCase();
+      const catOk = selectedCategory === 'Semua' ||
+        (selectedCategory === 'Transportasi' ? TRANSPORT.includes(p.category) : p.category === selectedCategory);
+      const visitOk = visitFilter === 'Semua' || (visitFilter === 'Sudah' ? p.visited : !p.visited);
+      const qOk = !q || [p.name, p.address, p.hours, p.category, p.note, p.addedBy].some((t) => String(t || '').toLowerCase().includes(q));
+      return catOk && visitOk && qOk;
+    }
+
+    function nearest(place, cats) {
+      return places.filter((p) => cats.includes(p.category) && p.id !== place.id)
+        .map((p) => ({ p, d: distanceKm(place, p) }))
+        .sort((a, b) => a.d - b.d)[0];
+    }
+    function nearbyInfo(place) {
+      const rows = [];
+      const st = nearest(place, ['Kereta Api']);
+      const wh = nearest(place, ['Whoosh']);
+      const ht = place.category !== 'Hotel' ? nearest(place, ['Hotel']) : null;
+      if (st) rows.push(['Stasiun KA', st]);
+      if (wh) rows.push(['Whoosh', wh]);
+      if (ht) rows.push(['Hotel', ht]);
+      return rows;
+    }
+
+    function pinIcon(p, active) {
+      const bg = active ? '#0f172a' : catColor(p.category);
+      const size = active ? 38 : 32;
+      const label = labels[p.id] || '';
+      const fs = label.length > 2 ? 10 : label.length > 1 ? 11 : 12;
+      const ring = active ? '0 0 0 5px rgba(15,23,42,.22)' : '0 4px 10px rgba(15,23,42,.28)';
+      const fade = p.visited && !active ? 'opacity:.6;' : '';
+      return L.divIcon({
+        className: 'custom-pin-icon',
+        html: `<div style="${fade}width:${size}px;height:${size}px;border-radius:9999px 9999px 9999px 4px;transform:rotate(-45deg);background:${bg};border:2.5px solid #fff;box-shadow:${ring};display:flex;align-items:center;justify-content:center;">
+                 <span style="transform:rotate(45deg);color:#fff;font-weight:700;font-size:${fs}px;line-height:1;">${esc(label)}</span></div>`,
+        iconSize: [size, size], iconAnchor: [size / 2, size], popupAnchor: [0, -size]
+      });
+    }
+
+    function popupHtml(p) {
+      const color = catColor(p.category);
+      const near = nearbyInfo(p).map(([label, { p: n, d }]) =>
+        `<div style="display:flex;justify-content:space-between;gap:8px;"><span style="color:#64748b;">${label}</span>
+         <a href="#" data-go="${esc(n.id)}" style="color:#0f172a;font-weight:600;text-decoration:none;text-align:right;">${esc(n.name)} · ${fmtKm(d)}</a></div>`).join('');
+      return `
+        <div style="min-width:230px;max-width:280px;font-family:'Inter',sans-serif;">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+            <span style="display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 5px;border-radius:9999px;background:${color};color:#fff;font-size:10.5px;font-weight:700;">${esc(labels[p.id])}</span>
+            <span style="font-size:11px;font-weight:600;color:${color};">${esc(p.category)}</span>
+            ${p.visited ? '<span style="font-size:10.5px;font-weight:600;color:#047857;background:#ecfdf5;border-radius:999px;padding:1px 7px;">Sudah dikunjungi</span>' : ''}
+          </div>
+          <h3 style="margin:0 0 6px;font-size:14px;font-weight:700;color:#0f172a;">${esc(p.name)}</h3>
+          ${p.address ? `<p style="margin:0 0 5px;font-size:12px;color:#334155;"><strong>Alamat:</strong> ${esc(p.address)}</p>` : ''}
+          ${p.hours ? `<p style="margin:0 0 5px;font-size:11.5px;color:#475569;"><strong>Jam:</strong> ${esc(p.hours)}</p>` : ''}
+          ${p.note ? `<p style="margin:0 0 5px;font-size:11.5px;color:#475569;">${esc(p.note)}</p>` : ''}
+          ${p.addedBy ? `<p style="margin:0 0 5px;font-size:11px;color:#64748b;">Ditambahkan oleh ${esc(p.addedBy)}</p>` : ''}
+          ${near ? `<div style="font-size:11px;display:grid;gap:3px;margin:6px 0 8px;padding:6px 8px;background:#f8fafc;border-radius:8px;">${near}</div>` : ''}
+          <div style="display:flex;flex-wrap:wrap;gap:4px;padding-top:7px;border-top:1px solid #e2e8f0;">
+            <a class="pop-btn" href="${routeUrl(p)}" target="_blank" rel="noopener noreferrer" style="background:#059669;color:#fff;">Rute</a>
+            <a class="pop-btn" href="${osmUrl(p)}" target="_blank" rel="noopener noreferrer" style="background:#0f172a;color:#fff;">OSM</a>
+            <a class="pop-btn" href="${gmapsUrl(p)}" target="_blank" rel="noopener noreferrer" style="background:#e2e8f0;color:#0f172a;">Google Maps</a>
+            <button class="pop-btn" data-edit="${esc(p.id)}" style="background:#fff;color:#0f172a;box-shadow:inset 0 0 0 1px #cbd5e1;">Edit</button>
+          </div>
+        </div>`;
+    }
+
+    function syncMarkers() {
+      Object.keys(markers).forEach((id) => {
+        if (!byId(id)) { map.removeLayer(markers[id]); delete markers[id]; }
+      });
+      places.forEach((p) => {
+        let m = markers[p.id];
+        if (!m) {
+          m = L.marker([p.lat, p.lng], { riseOnHover: true });
+          m.bindPopup(() => popupHtml(byId(p.id) || p), { maxWidth: 300 });
+          m.on('click', () => setActive(p.id));
+          markers[p.id] = m;
+        }
+        m.setLatLng([p.lat, p.lng]);
+        m.options.title = `${labels[p.id]}. ${p.name}`;
+        const show = matches(p) || p.id === activeId;
+        if (show) {
+          if (!map.hasLayer(m)) m.addTo(map);
+          m.setIcon(pinIcon(p, p.id === activeId));
+          m.setZIndexOffset(p.id === activeId ? 1000 : 0);
+        } else if (map.hasLayer(m)) map.removeLayer(m);
+      });
+    }
+
+    function renderFilters() {
+      const cats = ['Semua', ...new Set([...Object.keys(CAT_COLORS), ...places.map((p) => p.category)])];
+      const all = [...cats, 'Transportasi'].filter((c) => c === 'Semua' || c === 'Transportasi' || places.some((p) => p.category === c));
+      $('category-filters').innerHTML = all.map((c) => {
+        const n = c === 'Semua' ? places.length : places.filter((p) => (c === 'Transportasi' ? TRANSPORT.includes(p.category) : p.category === c)).length;
+        const on = c === selectedCategory;
+        const dot = c !== 'Semua' && c !== 'Transportasi' ? `<span style="background:${catColor(c)}" class="w-2 h-2 rounded-full"></span>` : '';
+        return `<button type="button" data-category="${esc(c)}" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs transition shrink-0 cursor-pointer ${on ? 'bg-emerald-600 text-white font-semibold' : 'bg-slate-200/80 hover:bg-slate-300/80 text-slate-700 font-medium'}">${dot}${esc(c)} <span class="opacity-70">${n}</span></button>`;
+      }).join('');
+
+      $('visit-filters').innerHTML = ['Semua', 'Belum', 'Sudah'].map((v) => {
+        const on = v === visitFilter;
+        const txt = v === 'Semua' ? 'Semua' : v === 'Belum' ? 'Belum dikunjungi' : 'Sudah dikunjungi';
+        return `<button type="button" data-visit="${v}" class="px-2.5 py-1.5 rounded-lg cursor-pointer ${on ? 'bg-slate-900 text-white font-semibold' : 'text-slate-600 hover:bg-slate-200/70 font-medium'}">${txt}</button>`;
+      }).join('');
+    }
+
+    function renderList() {
+      const list = $('place-list');
+      const items = places.filter(matches);
+      if (!items.length) {
+        list.innerHTML = `<div class="text-center py-8 px-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50">
+          <p class="text-sm font-semibold text-slate-700">Belum ada tempat di sini</p>
+          <p class="text-xs text-slate-500 mt-1">Ganti filter, atau tekan “+ Tambah Lokasi”.</p></div>`;
+        return;
+      }
+      list.innerHTML = items.map((p) => {
+        const on = p.id === activeId;
+        const c = catColor(p.category);
+        const near = nearbyInfo(p).slice(0, 2).map(([label, { p: n, d }]) => `${label}: ${esc(n.name.replace('Stasiun ', ''))} (${fmtKm(d)})`).join(' • ');
+        return `<article data-place-id="${esc(p.id)}" tabindex="0" class="place-card rounded-2xl border p-3 transition cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500 ${on ? 'border-slate-900 bg-slate-50 ring-2 ring-slate-900/15' : 'border-slate-200 bg-white hover:border-emerald-300 hover:bg-slate-50'} ${p.visited ? 'opacity-80' : ''}">
+          <div class="flex items-start gap-2.5">
+            <span class="min-w-6 h-6 px-1 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" style="background:${on ? '#0f172a' : c}">${esc(labels[p.id])}</span>
+            <div class="min-w-0 flex-1">
+              <h2 class="text-sm font-bold text-slate-900 leading-snug">${esc(p.name)}</h2>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                <span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-medium border" style="color:${c};background:${c}14;border-color:${c}40">${esc(p.category)}</span>
+                ${p.addedBy ? `<span class="text-[11px] text-slate-500">oleh ${esc(p.addedBy)}</span>` : ''}
+              </div>
+              ${p.address ? `<p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${esc(p.address)}</p>` : ''}
+              ${p.hours ? `<p class="text-[11px] text-slate-500 mt-1"><span class="font-medium text-slate-700">Jam:</span> ${esc(p.hours)}</p>` : ''}
+              ${p.note ? `<p class="text-[11px] text-slate-600 mt-1 italic">${esc(p.note)}</p>` : ''}
+              ${near ? `<p class="text-[11px] text-slate-500 mt-1">${near}</p>` : ''}
+              <div class="flex gap-1.5 mt-2">
+                <button type="button" data-toggle-visit="${esc(p.id)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer ${p.visited ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">${p.visited ? 'Sudah dikunjungi' : 'Tandai sudah'}</button>
+                <button type="button" data-edit="${esc(p.id)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer">Edit</button>
+                <a href="${routeUrl(p)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100">Rute</a>
+              </div>
+            </div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      computeLabels();
+      if (activeId && !byId(activeId)) activeId = null;
+      renderFilters();
+      renderList();
+      if (map) syncMarkers();
+    }
+
+    function setActive(id) {
+      activeId = id;
+      renderList();
+      syncMarkers();
+    }
+
+    function focusPlace(id) {
+      const p = byId(id);
+      if (!p || !map) return;
+      setActive(id);
+      map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), TRANSPORT.includes(p.category) ? 15 : 16), { duration: 0.6 });
+      markers[id].openPopup();
+      const card = document.querySelector(`[data-place-id="${CSS.escape(id)}"]`);
+      if (card) card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+
+    function fitVisible() {
+      if (!map) return;
+      const pts = places.filter(matches).map((p) => [p.lat, p.lng]);
+      if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [45, 45], maxZoom: 15 });
+    }
+
+    // ───────────────────────── Form tambah / edit ─────────────────────────
+    function fillCategorySelect(current) {
+      const cats = [...new Set([...Object.keys(CAT_COLORS), ...places.map((p) => p.category)])];
+      $('f-category').innerHTML = cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('') + `<option value="${NEW_CAT}">+ Kategori baru…</option>`;
+      $('f-category').value = current && cats.includes(current) ? current : 'Kuliner';
+      $('f-newcat-wrap').classList.toggle('hidden', $('f-category').value !== NEW_CAT);
+    }
+
+    function openForm(id) {
+      editingId = id || null;
+      const p = id ? byId(id) : null;
+      $('form-title').textContent = p ? 'Edit Lokasi' : 'Tambah Lokasi';
+      $('save-btn').textContent = p ? 'Simpan Perubahan' : 'Simpan Lokasi';
+      $('delete-btn').classList.toggle('hidden', !p);
+      $('form-error').classList.add('hidden');
+      $('geo-query').value = '';
+      $('geo-results').innerHTML = '';
+      $('f-name').value = p ? p.name : '';
+      fillCategorySelect(p ? p.category : null);
+      $('f-newcat').value = '';
+      $('f-address').value = p ? p.address : '';
+      $('f-hours').value = p ? p.hours : '';
+      $('f-note').value = p ? p.note : '';
+      $('f-link').value = p ? (p.link || '') : '';
+      $('f-address').dataset.touched = p ? '1' : '';
+      $('f-by').value = p ? p.addedBy : (lsGet(LS.by) || '');
+      $('f-visited').checked = p ? Boolean(p.visited) : false;
+      if (p) setFormPoint(p.lat, p.lng, { fly: true });
+      else { $('f-lat').value = ''; $('f-lng').value = ''; clearTemp(); }
+      map.closePopup();
+      $('form-panel').classList.remove('hidden');
+      $('form-panel').classList.add('flex');
+    }
+
+    function closeForm() {
+      $('form-panel').classList.add('hidden');
+      $('form-panel').classList.remove('flex');
+      stopPicking();
+      clearTemp();
+      editingId = null;
+    }
+
+    function clearTemp() { if (tempMarker) { map.removeLayer(tempMarker); tempMarker = null; } }
+
+    function setFormPoint(lat, lng, { fly = false } = {}) {
+      lat = Math.round(lat * 1e6) / 1e6;
+      lng = Math.round(lng * 1e6) / 1e6;
+      $('f-lat').value = lat;
+      $('f-lng').value = lng;
+      if (!tempMarker) {
+        tempMarker = L.marker([lat, lng], {
+          draggable: true, zIndexOffset: 2000,
+          icon: L.divIcon({ className: 'custom-pin-icon', iconSize: [36, 36], iconAnchor: [18, 36],
+            html: '<div style="width:36px;height:36px;border-radius:9999px 9999px 9999px 4px;transform:rotate(-45deg);background:#f43f5e;border:3px solid #fff;box-shadow:0 0 0 6px rgba(244,63,94,.25);display:flex;align-items:center;justify-content:center;"><span style="transform:rotate(45deg);color:#fff;font-weight:800;font-size:16px;">+</span></div>' })
+        }).addTo(map);
+        tempMarker.on('dragend', () => {
+          const ll = tempMarker.getLatLng();
+          setFormPoint(ll.lat, ll.lng);
+          reverseGeocode(ll.lat, ll.lng);
+        });
+      } else tempMarker.setLatLng([lat, lng]);
+      if (fly) map.flyTo([lat, lng], Math.max(map.getZoom(), 16), { duration: 0.5 });
+    }
+
+    function startPicking() {
+      picking = true;
+      $('map').classList.add('picking');
+      $('pick-hint').classList.remove('hidden'); $('pick-hint').classList.add('flex');
+      if (window.matchMedia('(max-width: 1023px)').matches) $('form-panel').classList.add('hidden');
+    }
+    function stopPicking() {
+      picking = false;
+      $('map').classList.remove('picking');
+      $('pick-hint').classList.add('hidden'); $('pick-hint').classList.remove('flex');
+      if ($('form-panel').classList.contains('flex')) $('form-panel').classList.remove('hidden');
+    }
+
+    /** Baca koordinat dari teks: "lat, lng" atau berbagai bentuk link Google Maps / OSM. */
+    function parseCoords(text) {
+      const t = decodeURIComponent(String(text || ''));
+      const pats = [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/, /[?&](?:q|query|ll|destination|mlat)=(-?\d+\.\d+)[,&](?:mlon=)?(-?\d+\.\d+)/, /@(-?\d+\.\d+),(-?\d+\.\d+)/, /#map=\d+\/(-?\d+\.\d+)\/(-?\d+\.\d+)/, /^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/];
+      for (const re of pats) {
+        const m = t.match(re);
+        if (m) {
+          const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+          if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+        }
+      }
+      return null;
+    }
+
+    function nameFromUrl(u) {
+      const m = u.match(/\/maps\/place\/([^/@?]+)/);
+      if (m) { try { return decodeURIComponent(m[1].replace(/\+/g, ' ')); } catch (_) { return m[1]; } }
+      const q = u.match(/[?&]q=([^&]+)/);
+      if (q) {
+        let t = q[1];
+        try { t = decodeURIComponent(t.replace(/\+/g, ' ')); } catch (_) {}
+        if (!parseCoords(t)) return t.split(',')[0].trim();
+      }
+      return '';
+    }
+    const okMsg = (html) => `<p class="text-xs text-emerald-700 font-medium">${html}</p>`;
+    const infoMsg = (html) => `<p class="text-xs text-slate-600">${html}</p>`;
+    const warnMsg = (html) => `<p class="text-xs text-amber-800">${html}</p>`;
+
+    /** Isi titik + nama + alamat dari teks yang ditempel (link Google Maps, teks "Bagikan", koordinat, atau nama). */
+    async function geoSearch() {
+      const raw = $('geo-query').value.trim();
+      const out = $('geo-results');
+      if (!raw) { out.innerHTML = warnMsg('Tempel link Google Maps atau ketik nama tempat dulu.'); return; }
+
+      const url = (raw.match(/https?:\/\/[^\s]+/) || [])[0];
+      if (!url) {
+        const c = parseCoords(raw);
+        if (c) { setFormPoint(c.lat, c.lng, { fly: true }); reverseGeocode(c.lat, c.lng); out.innerHTML = okMsg('Titik ditemukan dari koordinat.'); return; }
+        return nominatimSearch(raw);
+      }
+
+      // Teks bagikan dari aplikasi Google Maps biasanya: "Nama\nAlamat\nhttps://maps.app.goo.gl/..."
+      const lines = raw.replace(/https?:\/\/[^\s]+/g, '').split(/\n+/).map((t) => t.trim()).filter(Boolean);
+      $('f-link').value = url;
+      let c = parseCoords(url);
+      let name = lines[0] || (/\/maps\/place\//.test(url) ? nameFromUrl(url) : '');
+      let address = lines.slice(1).join(', ');
+      let apiState = '';
+
+      if (!c || !name) {
+        out.innerHTML = infoMsg('Membaca link Google Maps…');
+        try {
+          const r = await fetch('api/places?resolve=' + encodeURIComponent(url), { headers: apiHeaders() });
+          if (r.status === 401) { showPassModal(true); return; }
+          if (r.status === 404) apiState = 'missing';
+          if (r.ok) {
+            const d = await r.json();
+            if (!c && d.lat != null && d.lng != null) c = { lat: d.lat, lng: d.lng };
+            name = name || d.name || nameFromUrl(url) || '';
+            address = address || d.address || '';
+          }
+        } catch (_) { apiState = apiState || 'error'; }
+      }
+      name = name || nameFromUrl(url);
+
+      if (name && !$('f-name').value.trim()) $('f-name').value = name;
+      if (address && !$('f-address').value.trim()) { $('f-address').value = address; $('f-address').dataset.touched = '1'; }
+
+      if (c) {
+        setFormPoint(c.lat, c.lng, { fly: true });
+        if (!address) reverseGeocode(c.lat, c.lng);
+        out.innerHTML = okMsg(`Lokasi diambil dari Google Maps${name ? ': <b>' + esc(name) + '</b>' : ''}. Cek pin merah di peta.`);
+        return;
+      }
+      if (name) {
+        out.innerHTML = '';
+        return nominatimSearch(name, 'Titiknya tidak ada di link, jadi kami cari berdasarkan nama. Pilih yang cocok:');
+      }
+      out.innerHTML = warnMsg(apiState === 'missing' || location.protocol === 'file:'
+        ? 'Link pendek hanya bisa dibaca setelah file <b>api/places.js</b> terpasang di Vercel. Sementara itu, buka link di browser lalu salin link panjangnya ke sini.'
+        : 'Link belum bisa dibaca. Buka link di browser, salin link panjang dari address bar, lalu tempel lagi. Atau pakai “Pilih di peta”.');
+    }
+
+    async function nominatimSearch(q, intro) {
+      const out = $('geo-results');
+      out.innerHTML = infoMsg('Mencari…');
+      try {
+        const b = map.getBounds();
+        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&countrycodes=id&accept-language=id&viewbox=${b.getWest()},${b.getNorth()},${b.getEast()},${b.getSouth()}&q=${encodeURIComponent(q)}`;
+        const res = await (await fetch(url)).json();
+        if (!res.length) { out.innerHTML = warnMsg('Tidak ketemu. Coba tempel link Google Maps-nya, atau pakai “Pilih di peta”.'); return; }
+        out.innerHTML = (intro ? infoMsg(esc(intro)) : '') + res.map((r, i) => `<button type="button" data-geo="${i}" class="block w-full text-left px-3 py-2 rounded-xl bg-white border border-slate-200 hover:border-emerald-400 text-xs cursor-pointer"><span class="font-semibold text-slate-800">${esc(r.name || r.display_name.split(',')[0])}</span><br><span class="text-slate-500">${esc(r.display_name)}</span></button>`).join('');
+        out.querySelectorAll('[data-geo]').forEach((btn) => btn.addEventListener('click', () => {
+          const r = res[+btn.dataset.geo];
+          setFormPoint(parseFloat(r.lat), parseFloat(r.lon), { fly: true });
+          if (!$('f-name').value.trim()) $('f-name').value = r.name || r.display_name.split(',')[0];
+          if (!$('f-address').value.trim()) $('f-address').value = r.display_name;
+          out.innerHTML = okMsg('Titik dipilih. Geser pin merah di peta bila kurang pas.');
+        }));
+      } catch (_) {
+        out.innerHTML = '<p class="text-xs text-red-700">Pencarian gagal (cek internet). Pakai “Pilih di peta” atau tempel link Google Maps.</p>';
+      }
+    }
+
+    async function reverseGeocode(lat, lng) {
+      if ($('f-address').value.trim() && editingId) return;
+      try {
+        const r = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=id&lat=${lat}&lon=${lng}`)).json();
+        if (r && r.display_name && !$('f-address').dataset.touched) $('f-address').value = r.display_name;
+      } catch (_) { /* alamat boleh diisi manual */ }
+    }
+
+    async function submitForm(e) {
+      e.preventDefault();
+      const err = $('form-error');
+      const showErr = (m) => { err.textContent = m; err.classList.remove('hidden'); };
+      err.classList.add('hidden');
+
+      const lat = parseFloat(String($('f-lat').value).replace(',', '.'));
+      const lng = parseFloat(String($('f-lng').value).replace(',', '.'));
+      const name = $('f-name').value.trim();
+      let category = $('f-category').value;
+      if (category === NEW_CAT) category = $('f-newcat').value.trim();
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return showErr('Tentukan titik lokasi dulu (cari alamat, pilih di peta, atau isi koordinat).');
+      if (!name) return showErr('Nama tempat wajib diisi.');
+      if (!category) return showErr('Isi nama kategori baru.');
+
+      const old = editingId ? byId(editingId) : null;
+      const draft = {
+        ...(old || {}), name, category, lat, lng,
+        address: $('f-address').value.trim(), hours: $('f-hours').value.trim(), note: $('f-note').value.trim(), link: $('f-link').value.trim(),
+        addedBy: $('f-by').value.trim(), visited: $('f-visited').checked
+      };
+      if ($('f-by').value.trim()) lsSet(LS.by, $('f-by').value.trim());
+
+      $('save-btn').disabled = true; $('save-btn').textContent = 'Menyimpan…';
+      try {
+        const saved = await persistPlace(draft);
+        places = old ? places.map((p) => (p.id === old.id ? saved : p)) : [...places, saved];
+        if (mode === 'local') saveLocal();
+        closeForm();
+        renderAll();
+        focusPlace(saved.id);
+        toast(old ? 'Perubahan disimpan' : 'Lokasi baru ditambahkan');
+      } catch (ex) {
+        showErr(ex.message || 'Gagal menyimpan. Coba lagi.');
+      } finally {
+        $('save-btn').disabled = false;
+        $('save-btn').textContent = editingId ? 'Simpan Perubahan' : 'Simpan Lokasi';
+      }
+    }
+
+    async function toggleVisited(id) {
+      const p = byId(id);
+      if (!p) return;
+      const draft = { ...p, visited: !p.visited };
+      places = places.map((x) => (x.id === id ? draft : x));
+      renderAll();
+      try {
+        const saved = await persistPlace(draft);
+        places = places.map((x) => (x.id === id ? saved : x));
+        if (mode === 'local') saveLocal();
+      } catch (_) {
+        places = places.map((x) => (x.id === id ? p : x));
+        renderAll();
+        toast('Gagal menyimpan, coba lagi');
+      }
+    }
+
+    // ───────────────────────── Kode sandi ─────────────────────────
+    function showPassModal(wrong) {
+      const st = $('sync-status');
+      st.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-medium bg-slate-100 text-slate-600 border-slate-200';
+      st.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span><span>Perlu kode sandi</span>';
+      $('pass-error').classList.toggle('hidden', !wrong);
+      $('pass-modal').classList.remove('hidden'); $('pass-modal').classList.add('flex');
+      setTimeout(() => $('pass-input').focus(), 50);
+    }
+
+    // ───────────────────────── Peta ─────────────────────────
+    function initMap() {
+      map = L.map('map', { zoomControl: true }).setView([-6.9095, 107.6115], 13);
+      const attrOsm = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+      const carto = { subdomains: 'abcd', maxZoom: 20, attribution: attrOsm + ' &copy; <a href="https://carto.com/attributions">CARTO</a>' };
+      const bases = {
+        'OpenStreetMap': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: attrOsm }),
+        'CARTO Voyager': L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', carto),
+        'CARTO Terang': L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', carto),
+        'OSM Humanitarian': L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', { maxZoom: 19, attribution: attrOsm + ', HOT' })
+      };
+      // Dari file lokal (file://) server OSM menolak; di Vercel (https) OSM tampil normal.
+      const saved = lsGet(LS.base);
+      const start = saved && bases[saved] && !(location.protocol === 'file:' && saved === 'OpenStreetMap')
+        ? saved : (location.protocol === 'file:' ? 'CARTO Voyager' : 'OpenStreetMap');
+      bases[start].addTo(map);
+      map.on('baselayerchange', (e) => lsSet(LS.base, e.name));
+
+      // Jalur skematis (titik-titik stasiun asli, garis disederhanakan)
+      const kaLine = [[-6.8425, 107.4974], [-6.8858, 107.5416], [-6.9139, 107.5857], [-6.9145, 107.6025], [-6.9180, 107.6305], [-6.9249, 107.6462]];
+      const kaLayer = L.polyline([...kaLine, [-6.9405, 107.6890]], { color: '#2563eb', weight: 4, opacity: 0.5, dashArray: '8 6' })
+        .bindTooltip('Jalur KA Padalarang–Bandung–Kiaracondong (skematis)', { sticky: true });
+      const wp = [-6.8425, 107.4974], wt = [-6.9727, 107.7538];
+      const whooshLayer = L.polyline([wp, [-6.8790, 107.5450], [-6.9450, 107.6150], [-6.9650, 107.6950], wt], { color: '#e11d48', weight: 4, opacity: 0.45, dashArray: '2 8', lineCap: 'round' })
+        .bindTooltip('Lintas Whoosh Padalarang–Tegalluar (skematis)', { sticky: true });
+      kaLayer.addTo(map); whooshLayer.addTo(map);
+      L.control.layers(bases, { 'Jalur KA (skematis)': kaLayer, 'Lintas Whoosh (skematis)': whooshLayer }).addTo(map);
+      L.control.scale({ imperial: false }).addTo(map);
+
+      map.on('click', (e) => {
+        if (!picking) return;
+        setFormPoint(e.latlng.lat, e.latlng.lng);
+        $('f-address').dataset.touched = '';
+        reverseGeocode(e.latlng.lat, e.latlng.lng);
+        stopPicking();
+        $('geo-results').innerHTML = '<p class="text-xs text-emerald-700 font-medium">Titik dipilih. Geser pin merah bila kurang pas.</p>';
+      });
+
+      map.on('popupopen', (e) => {
+        const el = e.popup.getElement();
+        el.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (ev) => { ev.preventDefault(); focusPlace(a.dataset.go); }));
+        el.querySelectorAll('[data-edit]').forEach((b) => b.addEventListener('click', () => openForm(b.dataset.edit)));
+      });
+    }
+
+    // ───────────────────────── Event ─────────────────────────
+    $('search-input').addEventListener('input', (e) => { query = e.target.value || ''; renderList(); syncMarkers(); });
+    $('category-filters').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-category]'); if (!b) return;
+      selectedCategory = b.dataset.category; renderAll(); fitVisible();
+    });
+    $('visit-filters').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-visit]'); if (!b) return;
+      visitFilter = b.dataset.visit; renderAll();
+    });
+    $('place-list').addEventListener('click', (e) => {
+      const tv = e.target.closest('[data-toggle-visit]');
+      if (tv) { e.stopPropagation(); toggleVisited(tv.dataset.toggleVisit); return; }
+      const ed = e.target.closest('[data-edit]');
+      if (ed) { e.stopPropagation(); openForm(ed.dataset.edit); return; }
+      if (e.target.closest('a')) return;
+      const card = e.target.closest('.place-card');
+      if (card) focusPlace(card.dataset.placeId);
+    });
+    $('place-list').addEventListener('keydown', (e) => {
+      const card = e.target.closest('.place-card');
+      if (card && e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); focusPlace(card.dataset.placeId); }
+    });
+    $('fit-all-btn').addEventListener('click', () => {
+      selectedCategory = 'Semua'; visitFilter = 'Semua'; query = ''; $('search-input').value = '';
+      map.closePopup(); activeId = null; renderAll(); fitVisible();
+    });
+    $('add-btn').addEventListener('click', () => openForm(null));
+    document.querySelectorAll('[data-close-form]').forEach((b) => b.addEventListener('click', closeForm));
+    $('place-form').addEventListener('submit', submitForm);
+    $('f-category').addEventListener('change', () => $('f-newcat-wrap').classList.toggle('hidden', $('f-category').value !== NEW_CAT));
+    $('f-address').addEventListener('input', () => { $('f-address').dataset.touched = '1'; });
+    $('geo-search-btn').addEventListener('click', geoSearch);
+    $('geo-query').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); geoSearch(); } });
+    $('geo-query').addEventListener('paste', () => setTimeout(() => { if (/https?:\/\//.test($('geo-query').value)) geoSearch(); }, 0));
+    $('paste-btn').addEventListener('click', async () => {
+      try {
+        const t = await navigator.clipboard.readText();
+        if (!t) return toast('Clipboard kosong');
+        $('geo-query').value = t.trim();
+        geoSearch();
+      } catch (_) { toast('Tekan lama kotak di atas lalu pilih “Tempel”'); $('geo-query').focus(); }
+    });
+    $('open-gmaps-btn').addEventListener('click', () => {
+      const t = $('geo-query').value.trim();
+      const name = $('f-name').value.trim();
+      const term = !/https?:\/\//.test(t) && t ? t : name;
+      const c = map ? map.getCenter() : { lat: -6.9147, lng: 107.6098 };
+      $('open-gmaps-btn').href = term
+        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(term + ' Bandung')}`
+        : `https://www.google.com/maps/@${c.lat.toFixed(5)},${c.lng.toFixed(5)},15z`;
+    });
+    $('sync-status').addEventListener('click', showHelp);
+    $('help-close').addEventListener('click', () => { $('help-modal').classList.add('hidden'); $('help-modal').classList.remove('flex'); });
+    $('pick-map-btn').addEventListener('click', startPicking);
+    $('pick-cancel').addEventListener('click', stopPicking);
+    $('my-loc-btn').addEventListener('click', () => {
+      if (!navigator.geolocation) return toast('Browser tidak mendukung lokasi');
+      toast('Mengambil lokasi…');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => { setFormPoint(pos.coords.latitude, pos.coords.longitude, { fly: true }); reverseGeocode(pos.coords.latitude, pos.coords.longitude); toast('Lokasi kamu dipakai'); },
+        () => toast('Izin lokasi ditolak atau tidak tersedia'),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+    ['f-lat', 'f-lng'].forEach((id) => $(id).addEventListener('change', () => {
+      const lat = parseFloat($('f-lat').value.replace(',', '.')), lng = parseFloat($('f-lng').value.replace(',', '.'));
+      if (Number.isFinite(lat) && Number.isFinite(lng)) setFormPoint(lat, lng, { fly: true });
+    }));
+    $('delete-btn').addEventListener('click', async () => {
+      const p = byId(editingId);
+      if (!p || !window.confirm(`Hapus “${p.name}” dari peta?`)) return;
+      try { await removePlace(p.id); closeForm(); renderAll(); toast('Lokasi dihapus'); }
+      catch (_) { toast('Gagal menghapus, coba lagi'); }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (picking) stopPicking(); else if ($('form-panel').classList.contains('flex')) closeForm();
+    });
+    $('pass-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      lsSet(LS.pass, $('pass-input').value);
+      $('pass-modal').classList.add('hidden'); $('pass-modal').classList.remove('flex');
+      if (await loadPlaces()) { renderAll(); fitVisible(); }
+    });
+
+    // Ambil data terbaru dari pasangan secara berkala (tanpa mengganggu saat sedang mengisi form)
+    async function refresh() {
+      if (mode !== 'cloud' || document.hidden || $('form-panel').classList.contains('flex')) return;
+      if (await loadPlaces({ silent: true })) renderAll();
+    }
+    setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+
+    // ───────────────────────── Mulai ─────────────────────────
+    (async () => {
+      if (window.L) initMap();
+      else $('map').innerHTML = '<p class="p-6 text-sm text-slate-600">Pustaka peta gagal dimuat. Periksa internet lalu muat ulang halaman.</p>';
+      const ok = await loadPlaces();
+      renderAll();
+      if (ok && map) fitVisible();
+
+      // Dibagikan dari aplikasi Google Maps (Android, setelah aplikasi dipasang di layar utama)
+      const sp = new URLSearchParams(location.search);
+      const shared = ['title', 'text', 'url'].map((k) => sp.get(k)).filter(Boolean);
+      if (shared.length && map) {
+        history.replaceState(null, '', location.pathname);
+        openForm(null);
+        $('geo-query').value = [...new Set(shared)].join('\n');
+        geoSearch();
+      }
+    })();
+  }
+  </script>
+</body>
+</html>
