@@ -1,0 +1,13 @@
+{
+  "name": "jalan-jalan-bandung",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Our Little Getaway - Jalan-jalan Bandung with Google Maps",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "echo 'Static site ready for Vercel'",
+    "start": "npx serve ."
+  }
+}

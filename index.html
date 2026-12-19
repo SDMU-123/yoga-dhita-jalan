@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="krayon">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jalan-jalan Bandung — Our Little Getaway</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fdfaf5;
+      --surface: #ffffff;
+      --text: #1f2421;
+      --muted: #66706b;
+      --accent: #e07a5f;
+      --border: #e8e1d5;
+    }
+    [data-theme="midnight"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+    }
+    [data-theme="sapphire"] {
+      --bg: #f0f6ff;
+      --surface: #ffffff;
+      --text: #0f2547;
+      --muted: #4b6587;
+      --accent: #2563eb;
+      --border: #cfe0fc;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+    header small {
+      color: var(--muted);
+      display: block;
+      font-weight: 400;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    select, button {
+      font: inherit;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: transparent;
+      font-weight: 600;
+    }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: calc(100vh - 68px);
+    }
+    aside {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      overflow-y: auto;
+    }
+    .stop-card {
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    .stop-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .stop-card h3 {
+      margin: 0 0 4px;
+      font-size: 0.95rem;
+    }
+    .stop-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+      min-height: 460px;
+    }
+    @media (max-width: 768px) {
+      main { grid-template-columns: 1fr; }
+      aside { border-right: none; border-bottom: 1px solid var(--border); max-height: 240px; }
+      #map { min-height: 60vh; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Jalan-jalan Bandung</h1>
+      <small>Our Little Getaway</small>
+    </div>
+    <div class="controls">
+      <select id="themeSelect" aria-label="Pilih tema">
+        <option value="krayon">Tema Krayon</option>
+        <option value="midnight">Tema Midnight</option>
+        <option value="sapphire">Tema Sapphire</option>
+      </select>
+      <button id="fitAllBtn" class="primary">Lihat Semua Titik</button>
+    </div>
+  </header>
+
+  <main>
+    <aside id="stopList"></aside>
+    <div id="map" aria-label="Peta Jalan-jalan Bandung"></div>
+  </main>
+
+  <script>
+    // Ganti dengan API key Google Maps kamu
+    const GOOGLE_MAPS_API_KEY = 'YOUR_GOOGLE_MAPS_API_KEY';
+
+    // Daftar destinasi (silakan sesuaikan dengan itinerary asli kamu)
+    const STOPS = [
+      {
+        title: 'Jalan Braga',
+        category: 'Walk & Coffee',
+        note: 'Spot jalan santai, bangunan klasik, dan kafe.',
+        lat: -6.9178,
+        lng: 107.6095
+      },
+      {
+        title: 'Gedung Sate',
+        category: 'Landmark',
+        note: 'Ikon Kota Bandung dan taman sekitarnya.',
+        lat: -6.9025,
+        lng: 107.6188
+      },
+      {
+        title: 'Dago / Punclut',
+        category: 'Scenic',
+        note: 'Cocok untuk makan sore sambil lihat city light.',
+        lat: -6.8415,
+        lng: 107.6227
+      }
+    ];
+
+    // Tema tersimpan di localStorage
+    const themeSelect = document.getElementById('themeSelect');
+    const savedTheme = localStorage.getItem('jjb_theme') || 'krayon';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    themeSelect.value = savedTheme;
+
+    let mapInstance = null;
+
+    themeSelect.addEventListener('change', (e) => {
+      const theme = e.target.value;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('jjb_theme', theme);
+    });
+
+    // Loader resmi Google Maps JS API
+    (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({
+      key: GOOGLE_MAPS_API_KEY,
+      v: "weekly"
+    });
+
+    async function initMap() {
+      const { Map } = await google.maps.importLibrary('maps');
+
+      const center = { lat: -6.9175, lng: 107.6191 };
+      mapInstance = new Map(document.getElementById('map'), {
+        center,
+        zoom: 12,
+        mapTypeControl: true,
+        streetViewControl: false,
+        fullscreenControl: true
+      });
+
+      const infoWindow = new google.maps.InfoWindow();
+      const bounds = new google.maps.LatLngBounds();
+      const listEl = document.getElementById('stopList');
+
+      STOPS.forEach((stop) => {
+        const position = { lat: stop.lat, lng: stop.lng };
+        bounds.extend(position);
+
+        const marker = new google.maps.Marker({
+          position,
+          map: mapInstance,
+          title: stop.title
+        });
+
+        const openInfo = () => {
+          infoWindow.setContent(
+            `<div style="color:#1f2421;max-width:220px;">
+              <strong>${stop.title}</strong><br/>
+              <small style="color:#66706b;">${stop.category}</small>
+              <p style="margin:6px 0 0;font-size:13px;">${stop.note}</p>
+            </div>`
+          );
+          infoWindow.open({ anchor: marker, map: mapInstance });
+        };
+
+        marker.addListener('click', openInfo);
+
+        const card = document.createElement('div');
+        card.className = 'stop-card';
+        card.innerHTML = `<h3>${stop.title}</h3><p>${stop.category} — ${stop.note}</p>`;
+        card.addEventListener('click', () => {
+          mapInstance.panTo(position);
+          mapInstance.setZoom(15);
+          openInfo();
+        });
+        listEl.appendChild(card);
+      });
+
+      const fitAll = () => mapInstance.fitBounds(bounds, 48);
+      if (STOPS.length) fitAll();
+      document.getElementById('fitAllBtn').addEventListener('click', fitAll);
+    }
+
+    initMap();
+
+    // Registrasi Service Worker
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
